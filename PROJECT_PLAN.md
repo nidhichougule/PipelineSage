@@ -108,9 +108,12 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Configured Alembic (`backend/alembic.ini`, `backend/alembic/env.py`, `0001_initial_schema.py`) and verified PostgreSQL DDL generation (`alembic upgrade head --sql`), clean `upgrade`/`downgrade`/`upgrade` on an empty SQLite test DB, duplicate-ingestion idempotency, and transaction rollback (`backend/tests/test_db_persistence.py`, 4 passed; 69 total backend tests passed).
 - [x] Known limitation: live PostgreSQL server migration execution remains pending because PostgreSQL and Docker are not currently installed on this Windows host.
 
-### Phase 9: End-to-End Frontend & Backend Integration
-- **Goal**: Wire the React dashboard directly to FastAPI endpoints backed by PostgreSQL.
-- **Verification**: Live workflow triage flow tested from browser UI through to database persistence.
+### Phase 9: End-to-End Frontend & Backend Integration [Completed]
+- [x] Added configurable API client (`frontend/src/services/api.js`) and `frontend/.env.example` (`VITE_API_BASE_URL`, never shipping tokens to the browser).
+- [x] Wired `Dashboard`, `WorkflowRuns`, `Diagnosis`, `Header`, and `Settings` to FastAPI endpoints (`/health`, `/api/v1/github/repo`, `/api/v1/github/runs`, `/api/v1/github/runs/{run_id}`, `/api/v1/github/runs/{run_id}/jobs`, `/api/v1/parser/jobs/{job_id}`, `/api/v1/parser/parse`, `/api/v1/classifier/classify`).
+- [x] Added explicit loading, empty, 401/403, 404, 410/429, and server/network error states (`StatusNotice`), explicit live-log-unavailable banner with stateless raw-log fallback, clear display of category, heuristic score, ambiguity, and parsed error evidence, plus retained `DEMO DATA PREVIEW` mode for offline sample views.
+- [x] Verified `node --test src/services/api.test.js` (5 passed), `npm run build` (`vite build`), and backend `pytest -q` (69 passed).
+- [x] Outstanding items: live PostgreSQL persistence wiring/verification remains pending until PostgreSQL or Docker is installed, and live GitHub Actions job-log retrieval remains unverified locally without an `actions:read` token in `backend/.env`.
 
 ### Phase 10: Testing, Evaluation & Empirical Benchmarking
 - **Goal**: Measure and scientifically document diagnostic performance.
@@ -141,4 +144,4 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 
 ## 4. Immediate Next Step
 
-Phase 8 (PostgreSQL ORM models, repository layer, and Alembic migrations) is complete and verified against isolated test DB migrations and PostgreSQL offline DDL. Next is Phase 9: Frontend/backend integration.
+Phase 9 (Frontend/backend integration) is complete and verified via frontend API tests, Vite production build, and the backend test suite (live PostgreSQL verification remains an outstanding item). Next is Phase 10: Testing, evaluation dataset, and empirical benchmarking.

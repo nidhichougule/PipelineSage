@@ -447,3 +447,94 @@ tr:hover td {
     border-bottom: 1px solid var(--border-color);
   }
 }
+
+/* Phase 9 Status & Evidence Helpers */
+.notice-banner {
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-secondary);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.notice-banner.info {
+  border-left: 4px solid var(--accent-blue);
+  background-color: rgba(59, 130, 246, 0.08);
+}
+
+.notice-banner.warning {
+  border-left: 4px solid var(--accent-amber);
+  background-color: rgba(245, 158, 11, 0.1);
+}
+
+.notice-banner.error {
+  border-left: 4px solid var(--accent-red);
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.notice-banner.demo {
+  border-left: 4px solid var(--accent-purple);
+  background-color: rgba(139, 92, 246, 0.1);
+}
+
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.badge-pill.live {
+  color: var(--accent-green);
+  border-color: rgba(16, 185, 129, 0.35);
+  background-color: rgba(16, 185, 129, 0.12);
+}
+
+.badge-pill.demo {
+  color: var(--accent-purple);
+  border-color: rgba(139, 92, 246, 0.35);
+  background-color: rgba(139, 92, 246, 0.12);
+}
+
+.step-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  font-size: 0.82rem;
+}
+
+.manual-log-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  background-color: #050811;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  resize: vertical;
+}
