@@ -115,14 +115,12 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Verified `node --test src/services/api.test.js` (5 passed), `npm run build` (`vite build`), and backend `pytest -q` (69 passed).
 - [x] Outstanding items: live PostgreSQL persistence wiring/verification remains pending until PostgreSQL or Docker is installed, and live GitHub Actions job-log retrieval remains unverified locally without an `actions:read` token in `backend/.env`.
 
-### Phase 10: Testing, Evaluation & Empirical Benchmarking
-- **Goal**: Measure and scientifically document diagnostic performance.
-- **Metrics**:
-  - Top-1 Accuracy: Is the primary suspect cause the actual root cause?
-  - Top-3 Accuracy: Is the actual root cause within the top-3 suspects?
-  - Mean Reciprocal Rank (MRR): $\frac{1}{|Q|}\sum_{i=1}^{|Q|}\frac{1}{\text{rank}_i}$
-  - False-Positive Rate & Median Latency.
-- **Verification**: Comparison report generated comparing *Log-Only Baseline* vs. *PipelineSage Temporal Engine*.
+### Phase 10: Testing, Evaluation & Empirical Benchmarking [Completed]
+- [x] Froze versioned `v1.0.0` synthetic & demo-inspired datasets (`backend/evaluation/frozen_classification_eval.v1.json`, `n=24`; `backend/evaluation/frozen_temporal_eval.v1.json`, `4 tuning` / `10 held_out`) with provenance README (`backend/evaluation/README.md`) and zero real downloaded GitHub logs (`contains_real_github_logs: false`).
+- [x] Implemented reproducible evaluation runner (`backend/evaluation/run_evaluation.py`) generating `BENCHMARK_REPORT.md`, `benchmark_results.json`, and `benchmark_chart.svg` dynamically from predictions.
+- [x] Measured classification on frozen synthetic held-out cases (`Accuracy=0.9167`, `Macro-F1=0.9185`, `2` documented failure cases) and held-out temporal correlation (`Log-Only Baseline`: `Top-1=0.5714`, `MRR=0.7857`, `FPR=0.0000` vs `TemporalCorrelator`: `Top-1=0.8571`, `MRR=0.9286`, `FPR=0.0000`, `1` documented squash-merge/cross-branch limitation case).
+- [x] Added reproducibility and anti-leakage tests (`backend/tests/test_evaluation_reproducibility.py`).
+- [x] Known limitations: tiny synthetic/demo-inspired held-out benchmark is not production accuracy; live GitHub Actions log retrieval (`actions:read` token) and live PostgreSQL verification remain pending.
 
 ### Phase 11: Containerization with Docker & Docker Compose
 - **Goal**: Package backend, frontend, and PostgreSQL into production-grade multi-stage containers.
@@ -144,4 +142,4 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 
 ## 4. Immediate Next Step
 
-Phase 9 (Frontend/backend integration) is complete and verified via frontend API tests, Vite production build, and the backend test suite (live PostgreSQL verification remains an outstanding item). Next is Phase 10: Testing, evaluation dataset, and empirical benchmarking.
+Phase 10 (Testing, frozen evaluation datasets, and empirical benchmarking) is complete and verified with reproducible scripts and reports. Next is Phase 11: Docker and Docker Compose containerization.

@@ -1,0 +1,229 @@
+{
+  "dataset_name": "pipelinesage_classification_eval",
+  "dataset_version": "1.0.0",
+  "frozen_at": "2026-12-05T00:20:00Z",
+  "contains_real_github_logs": false,
+  "cases": [
+    {
+      "id": "cls_ho_dep_poetry_lock",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Dependency",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Install dependencies with poetry",
+      "raw_logs": "2026-12-01T10:00:00Z ##[group]Run poetry install\n2026-12-01T10:00:02Z PackageNotFoundError: Package 'uvicorn-worker' not found in PyPI index\n2026-12-01T10:00:03Z ##[error]Process completed with exit code 1."
+    },
+    {
+      "id": "cls_ho_dep_npm_eresolve",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Dependency",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Install frontend dependencies",
+      "raw_logs": "2026-12-01T10:01:00Z ##[group]Run npm ci\n2026-12-01T10:01:04Z npm ERR! code ERESOLVE\n2026-12-01T10:01:04Z npm ERR! ERESOLVE unable to resolve dependency tree\n2026-12-01T10:01:05Z ##[error]Process completed with exit code 1."
+    },
+    {
+      "id": "cls_ho_dep_demo_style_import",
+      "is_synthetic": true,
+      "provenance": "demo_inspired_synthetic",
+      "expected_category": "Dependency",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Run scenario tests",
+      "raw_logs": "2026-12-01T10:02:00Z tests/test_mod.py:4: in <module>\n2026-12-01T10:02:00Z     import missing_pkg_xyz\n2026-12-01T10:02:00Z E   ModuleNotFoundError: No module named 'missing_pkg_xyz'\n2026-12-01T10:02:01Z FAILED tests/test_mod.py::test_import"
+    },
+    {
+      "id": "cls_ho_test_pytest_compare",
+      "is_synthetic": true,
+      "provenance": "demo_inspired_synthetic",
+      "expected_category": "Test",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Run pytest suite",
+      "raw_logs": "2026-12-01T10:03:00Z tests/test_ledger.py:29: in test_balance\n2026-12-01T10:03:00Z     assert balance == 100\n2026-12-01T10:03:00Z E   AssertionError: assert 92 == 100\n2026-12-01T10:03:01Z FAILED tests/test_ledger.py::test_balance - AssertionError: assert 92 == 100"
+    },
+    {
+      "id": "cls_ho_test_comparison_failure",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Test",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Execute unit tests",
+      "raw_logs": "2026-12-01T10:04:00Z ComparisonFailure: expected:<[active]> but was:<[pending]>\n2026-12-01T10:04:01Z FAILED tests/test_state.py::test_transition"
+    },
+    {
+      "id": "cls_ho_test_hard_keyerror_in_test",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Test",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Run unit tests",
+      "notes": "Hard edge case: KeyError inside a unit test assertion helper rather than missing env config.",
+      "raw_logs": "2026-12-01T10:05:00Z tests/test_payload.py:18: in test_schema_keys\n2026-12-01T10:05:00Z     assert payload['user_id'] == 1\n2026-12-01T10:05:00Z E   KeyError: 'user_id'\n2026-12-01T10:05:01Z FAILED tests/test_payload.py::test_schema_keys - KeyError: 'user_id'"
+    },
+    {
+      "id": "cls_ho_syntax_tab_error",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Syntax",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Run linter and compile check",
+      "raw_logs": "2026-12-01T10:06:00Z   File \"app/worker.py\", line 44\n2026-12-01T10:06:00Z     return total\n2026-12-01T10:06:00Z TabError: inconsistent use of tabs and spaces in indentation\n2026-12-01T10:06:01Z ##[error]Process completed with exit code 1."
+    },
+    {
+      "id": "cls_ho_syntax_demo_style_eof",
+      "is_synthetic": true,
+      "provenance": "demo_inspired_synthetic",
+      "expected_category": "Syntax",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Check Python syntax",
+      "raw_logs": "2026-12-01T10:07:00Z   File \"src/parser.py\", line 9\n2026-12-01T10:07:00Z     if value > 0\n2026-12-01T10:07:00Z                 ^\n2026-12-01T10:07:00Z SyntaxError: expected ':'\n2026-12-01T10:07:01Z ##[error]Process completed with exit code 1."
+    },
+    {
+      "id": "cls_ho_config_json_decode",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Configuration",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Validate config files",
+      "raw_logs": "2026-12-01T10:08:00Z   File \"app/core/config.py\", line 40\n2026-12-01T10:08:00Z json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes in config.yml\n2026-12-01T10:08:01Z ##[error]Process completed with exit code 1."
+    },
+    {
+      "id": "cls_ho_config_demo_env_missing",
+      "is_synthetic": true,
+      "provenance": "demo_inspired_synthetic",
+      "expected_category": "Configuration",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Validate environment",
+      "raw_logs": "2026-12-01T10:09:00Z src/config_loader.py:14: in load_env\n2026-12-01T10:09:00Z     raise ValueError(\"DATABASE_URL is not set or empty\")\n2026-12-01T10:09:00Z E   ValueError: DATABASE_URL is not set or empty\n2026-12-01T10:09:01Z ##[error]Process completed with exit code 1."
+    },
+    {
+      "id": "cls_ho_config_hard_plain_runtime",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Configuration",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Boot service",
+      "notes": "Hard edge case: RuntimeError with concise wording lacking explicit 'configuration error' phrase.",
+      "raw_logs": "2026-12-01T10:10:00Z RuntimeError: Missing TLS_CERT_PATH setting during startup\n2026-12-01T10:10:01Z ##[error]Process completed with exit code 1."
+    },
+    {
+      "id": "cls_ho_timeout_connect",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Timeout",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Run API smoke test",
+      "raw_logs": "2026-12-01T10:11:00Z ConnectTimeout: Operation timed out connecting to staging endpoint\n2026-12-01T10:11:01Z ##[error]Process completed with exit code 1."
+    },
+    {
+      "id": "cls_ho_timeout_job_cancelled",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Timeout",
+      "job_conclusion": "timed_out",
+      "failed_step_hint": "Run E2E suite",
+      "raw_logs": "2026-12-01T10:12:00Z ##[error]The job running on runner GitHub Actions 4 has exceeded the maximum execution time of 360 minutes."
+    },
+    {
+      "id": "cls_ho_infra_oom_137",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Infrastructure",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Build container",
+      "raw_logs": "2026-12-01T10:13:00Z ##[error]Process terminated with exit code 137 (OOMKilled) on runner"
+    },
+    {
+      "id": "cls_ho_infra_docker_daemon",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Infrastructure",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Package image",
+      "raw_logs": "2026-12-01T10:14:00Z Error response from daemon: docker daemon is not running\n2026-12-01T10:14:01Z ##[error]Process completed with exit code 1."
+    },
+    {
+      "id": "cls_ho_infra_hard_ephemeral_apt",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Infrastructure",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Provision VM",
+      "notes": "Hard edge case: mirror/network transient failure in runner provisioning without standard infra keywords.",
+      "raw_logs": "2026-12-01T10:15:00Z E: Failed to fetch http://archive.ubuntu.com/ubuntu/pool/main/libssl.deb 503 Service Unavailable\n2026-12-01T10:15:01Z ##[error]Process completed with exit code 100."
+    },
+    {
+      "id": "cls_ho_perm_ssh_publickey",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Permission",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Deploy artifact",
+      "raw_logs": "2026-12-01T10:16:00Z git@github.com: Permission denied (publickey).\n2026-12-01T10:16:01Z fatal: Could not read from remote repository.\n2026-12-01T10:16:02Z ##[error]Process completed with exit code 128."
+    },
+    {
+      "id": "cls_ho_perm_401_token",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Permission",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Publish package",
+      "raw_logs": "2026-12-01T10:17:00Z AuthenticationError: 401 Unauthorized - bad credentials for package registry\n2026-12-01T10:17:01Z ##[error]Process completed with exit code 1."
+    },
+    {
+      "id": "cls_ho_no_failure_clean",
+      "is_synthetic": true,
+      "provenance": "demo_inspired_synthetic",
+      "expected_category": "No Failure",
+      "job_conclusion": "success",
+      "failed_step_hint": null,
+      "raw_logs": "2026-12-01T10:18:00Z ##[group]Run pytest\n2026-12-01T10:18:02Z =================== 57 passed, 0 failed in 0.28s ==================="
+    },
+    {
+      "id": "cls_ho_no_failure_lint_clean",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "No Failure",
+      "job_conclusion": "success",
+      "failed_step_hint": null,
+      "raw_logs": "2026-12-01T10:19:00Z ##[group]Lint code\n2026-12-01T10:19:01Z All checks passed!"
+    },
+    {
+      "id": "cls_ho_unknown_segfault",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Unknown",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Run native extension",
+      "raw_logs": "2026-12-01T10:20:00Z NativeSignalFault: Segmentation fault in custom extension 0x004f\n2026-12-01T10:20:01Z ##[error]Process completed with exit code 139."
+    },
+    {
+      "id": "cls_ho_unknown_custom_exit",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Unknown",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Run telemetry check",
+      "raw_logs": "2026-12-01T10:21:00Z TelemetryWarning: Unrecognized checksum mismatch code 42\n2026-12-01T10:21:01Z ##[error]Process completed with exit code 42."
+    },
+    {
+      "id": "cls_ho_dep_hard_pip_perm_conflict",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Permission",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Install dependencies",
+      "notes": "Hard ambiguous edge case: PermissionError during pip install of a private wheel.",
+      "raw_logs": "2026-12-01T10:22:00Z ##[group]Run pip install -r requirements.txt\n2026-12-01T10:22:02Z PermissionError: 403 Forbidden accessing private PyPI mirror\n2026-12-01T10:22:03Z ##[error]Process completed with exit code 1."
+    },
+    {
+      "id": "cls_ho_test_hard_file_missing_in_fixture",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic",
+      "expected_category": "Test",
+      "job_conclusion": "failure",
+      "failed_step_hint": "Run pytest",
+      "notes": "Hard edge case: FileNotFoundError inside a test fixture path (competes with Configuration).",
+      "raw_logs": "2026-12-01T10:23:00Z tests/test_export.py:21: in test_pdf_export\n2026-12-01T10:23:00Z     open('tests/data/sample.pdf')\n2026-12-01T10:23:00Z E   FileNotFoundError: [Errno 2] No such file or directory: 'tests/data/sample.pdf'\n2026-12-01T10:23:01Z FAILED tests/test_export.py::test_pdf_export"
+    }
+  ]
+}

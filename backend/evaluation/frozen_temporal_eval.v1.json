@@ -1,0 +1,682 @@
+{
+  "dataset_name": "pipelinesage_temporal_eval",
+  "dataset_version": "1.0.0",
+  "frozen_at": "2026-12-05T00:20:00Z",
+  "contains_real_github_logs": false,
+  "cases": [
+    {
+      "id": "eval_tune_dep_recurrence",
+      "split": "tuning",
+      "is_synthetic": true,
+      "provenance": "demo_inspired_synthetic_timeline",
+      "expected_related_run_id": 102,
+      "target": {
+        "run_id": 105,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha105",
+        "created_at": "2026-11-20T12:00:00Z",
+        "conclusion": "failure",
+        "category": "Dependency",
+        "error_type": "ModuleNotFoundError",
+        "error_message": "No module named 'terraform_validator'",
+        "normalized_signature": "ModuleNotFoundError: No module named 'terraform_validator'",
+        "file_reference": "src/calculator.py",
+        "failed_step": "Run tests",
+        "commit_files": ["src/calculator.py"]
+      },
+      "history": [
+        {
+          "run_id": 104,
+          "name": "CI",
+          "head_branch": "feature/docs",
+          "head_sha": "sha104",
+          "created_at": "2026-11-20T11:30:00Z",
+          "conclusion": "failure",
+          "category": "Syntax",
+          "error_type": "SyntaxError",
+          "error_message": "invalid syntax",
+          "normalized_signature": "SyntaxError: invalid syntax",
+          "file_reference": "docs/helper.py",
+          "commit_files": ["docs/helper.py"]
+        },
+        {
+          "run_id": 102,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha102",
+          "created_at": "2026-11-20T09:00:00Z",
+          "conclusion": "failure",
+          "category": "Dependency",
+          "error_type": "ModuleNotFoundError",
+          "error_message": "No module named 'terraform_validator'",
+          "normalized_signature": "ModuleNotFoundError: No module named 'terraform_validator'",
+          "file_reference": "src/calculator.py",
+          "commit_files": ["requirements.txt", "src/calculator.py"]
+        }
+      ]
+    },
+    {
+      "id": "eval_tune_flaky_test",
+      "split": "tuning",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic_timeline",
+      "expected_related_run_id": 203,
+      "target": {
+        "run_id": 205,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha205",
+        "created_at": "2026-11-21T15:00:00Z",
+        "conclusion": "failure",
+        "category": "Test",
+        "error_type": "AssertionError",
+        "error_message": "assert 4 == 5",
+        "normalized_signature": "AssertionError: assert 4 == 5",
+        "failed_test": "tests/test_calc.py::test_timing",
+        "file_reference": "tests/test_calc.py",
+        "commit_files": ["README.md"]
+      },
+      "history": [
+        {
+          "run_id": 204,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha204",
+          "created_at": "2026-11-21T14:00:00Z",
+          "conclusion": "success",
+          "test_outcomes": {"tests/test_calc.py::test_timing": "passed"},
+          "commit_files": ["docs/notes.md"]
+        },
+        {
+          "run_id": 203,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha203",
+          "created_at": "2026-11-21T13:00:00Z",
+          "conclusion": "failure",
+          "category": "Test",
+          "error_type": "AssertionError",
+          "error_message": "assert 4 == 5",
+          "normalized_signature": "AssertionError: assert 4 == 5",
+          "failed_test": "tests/test_calc.py::test_timing",
+          "file_reference": "tests/test_calc.py",
+          "test_outcomes": {"tests/test_calc.py::test_timing": "failed"},
+          "commit_files": ["tests/test_calc.py"]
+        },
+        {
+          "run_id": 202,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha202",
+          "created_at": "2026-11-21T12:00:00Z",
+          "conclusion": "success",
+          "test_outcomes": {"tests/test_calc.py::test_timing": "passed"}
+        }
+      ]
+    },
+    {
+      "id": "eval_tune_negative_clean_history",
+      "split": "tuning",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic_timeline",
+      "expected_related_run_id": null,
+      "target": {
+        "run_id": 305,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha305",
+        "created_at": "2026-11-22T10:00:00Z",
+        "conclusion": "failure",
+        "category": "Permission",
+        "error_type": "PermissionError",
+        "error_message": "Permission denied: '/etc/ssl/cert.pem'",
+        "normalized_signature": "PermissionError: Permission denied: '/etc/ssl/cert.pem'",
+        "file_reference": "deploy.py",
+        "commit_files": ["deploy.py"]
+      },
+      "history": [
+        {
+          "run_id": 304,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha304",
+          "created_at": "2026-11-22T09:00:00Z",
+          "conclusion": "success",
+          "commit_files": ["README.md"]
+        }
+      ]
+    },
+    {
+      "id": "eval_tune_missing_timestamps",
+      "split": "tuning",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic_timeline",
+      "expected_related_run_id": 402,
+      "target": {
+        "run_id": 405,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha405",
+        "created_at": "2026-11-23T10:00:00Z",
+        "conclusion": "failure",
+        "category": "Syntax",
+        "error_type": "SyntaxError",
+        "error_message": "invalid syntax",
+        "normalized_signature": "SyntaxError: invalid syntax",
+        "file_reference": "app/main.py",
+        "commit_files": ["app/main.py"]
+      },
+      "history": [
+        {
+          "run_id": 402,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha402",
+          "created_at": "2026-11-23T08:00:00Z",
+          "conclusion": "failure",
+          "category": "Syntax",
+          "error_type": "SyntaxError",
+          "error_message": "invalid syntax",
+          "normalized_signature": "SyntaxError: invalid syntax",
+          "file_reference": "app/main.py",
+          "commit_files": ["app/main.py"]
+        }
+      ]
+    },
+    {
+      "id": "eval_ho_dep_file_and_time",
+      "split": "held_out",
+      "is_synthetic": true,
+      "provenance": "demo_inspired_synthetic_timeline",
+      "expected_related_run_id": 2004,
+      "target": {
+        "run_id": 2005,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha2005",
+        "created_at": "2026-12-01T12:00:00Z",
+        "conclusion": "failure",
+        "category": "Dependency",
+        "error_type": "ModuleNotFoundError",
+        "error_message": "No module named 'pydantic_yaml'",
+        "normalized_signature": "ModuleNotFoundError: No module named 'pydantic_yaml'",
+        "file_reference": "src/loader.py",
+        "commit_files": ["src/loader.py"]
+      },
+      "history": [
+        {
+          "run_id": 2004,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha2004",
+          "created_at": "2026-12-01T11:20:00Z",
+          "conclusion": "failure",
+          "category": "Dependency",
+          "error_type": "ModuleNotFoundError",
+          "error_message": "No module named 'pydantic_yaml'",
+          "normalized_signature": "ModuleNotFoundError: No module named 'pydantic_yaml'",
+          "file_reference": "src/loader.py",
+          "commit_files": ["requirements.txt", "src/loader.py"]
+        },
+        {
+          "run_id": 2001,
+          "name": "CI",
+          "head_branch": "legacy-v1",
+          "head_sha": "sha2001",
+          "created_at": "2026-11-20T10:00:00Z",
+          "conclusion": "failure",
+          "category": "Dependency",
+          "error_type": "ModuleNotFoundError",
+          "error_message": "No module named 'pydantic_yaml'",
+          "normalized_signature": "ModuleNotFoundError: No module named 'pydantic_yaml'",
+          "file_reference": "old/app.py",
+          "commit_files": ["old/app.py"]
+        }
+      ]
+    },
+    {
+      "id": "eval_ho_assertion_file_overlap",
+      "split": "held_out",
+      "is_synthetic": true,
+      "provenance": "demo_inspired_synthetic_timeline",
+      "expected_related_run_id": 2103,
+      "target": {
+        "run_id": 2105,
+        "name": "CI",
+        "head_branch": "feat/billing",
+        "head_sha": "sha2105",
+        "created_at": "2026-12-01T16:00:00Z",
+        "conclusion": "failure",
+        "category": "Test",
+        "error_type": "AssertionError",
+        "error_message": "expected 100, got 95",
+        "normalized_signature": "AssertionError: expected 100, got 95",
+        "failed_test": "tests/test_billing.py::test_discount",
+        "file_reference": "src/billing.py",
+        "commit_files": ["src/billing.py"]
+      },
+      "history": [
+        {
+          "run_id": 2104,
+          "name": "CI",
+          "head_branch": "feat/ui",
+          "head_sha": "sha2104",
+          "created_at": "2026-12-01T15:30:00Z",
+          "conclusion": "failure",
+          "category": "Test",
+          "error_type": "AssertionError",
+          "error_message": "expected button visible",
+          "normalized_signature": "AssertionError: expected button visible",
+          "failed_test": "tests/test_ui.py::test_render",
+          "file_reference": "src/ui.py",
+          "commit_files": ["src/ui.py"]
+        },
+        {
+          "run_id": 2103,
+          "name": "CI",
+          "head_branch": "feat/billing",
+          "head_sha": "sha2103",
+          "created_at": "2026-12-01T14:45:00Z",
+          "conclusion": "failure",
+          "category": "Test",
+          "error_type": "AssertionError",
+          "error_message": "expected 100, got 90",
+          "normalized_signature": "AssertionError: expected 100, got 90",
+          "failed_test": "tests/test_billing.py::test_discount",
+          "file_reference": "src/billing.py",
+          "commit_files": ["src/billing.py", "tests/test_billing.py"]
+        }
+      ]
+    },
+    {
+      "id": "eval_ho_config_ci_change",
+      "split": "held_out",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic_timeline",
+      "expected_related_run_id": 2203,
+      "target": {
+        "run_id": 2205,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha2205",
+        "created_at": "2026-12-02T09:00:00Z",
+        "conclusion": "failure",
+        "category": "Configuration",
+        "error_type": "ValueError",
+        "error_message": "Required environment variable 'SERVICE_ENDPOINT' is missing",
+        "normalized_signature": "ValueError: Required environment variable 'SERVICE_ENDPOINT' is missing",
+        "file_reference": "app/settings.py",
+        "commit_files": ["app/settings.py"]
+      },
+      "history": [
+        {
+          "run_id": 2204,
+          "name": "CI",
+          "head_branch": "exp/alpha",
+          "head_sha": "sha2204",
+          "created_at": "2026-12-02T08:50:00Z",
+          "conclusion": "failure",
+          "category": "Configuration",
+          "error_type": "ValueError",
+          "error_message": "invalid port number",
+          "normalized_signature": "ValueError: invalid port number",
+          "file_reference": "scripts/cli.py",
+          "commit_files": ["scripts/cli.py"]
+        },
+        {
+          "run_id": 2203,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha2203",
+          "created_at": "2026-12-02T08:15:00Z",
+          "conclusion": "failure",
+          "category": "Configuration",
+          "error_type": "ValueError",
+          "error_message": "Required environment variable 'SERVICE_ENDPOINT' is missing",
+          "normalized_signature": "ValueError: Required environment variable 'SERVICE_ENDPOINT' is missing",
+          "file_reference": "app/settings.py",
+          "commit_files": [".github/workflows/ci.yml", "app/settings.py"]
+        }
+      ]
+    },
+    {
+      "id": "eval_ho_flaky_explicit_obs",
+      "split": "held_out",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic_timeline",
+      "expected_related_run_id": 2303,
+      "target": {
+        "run_id": 2306,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha2306",
+        "created_at": "2026-12-02T18:00:00Z",
+        "conclusion": "failure",
+        "category": "Test",
+        "error_type": "AssertionError",
+        "error_message": "timeout waiting for async cache flush",
+        "normalized_signature": "AssertionError: timeout waiting for async cache flush",
+        "failed_test": "tests/test_cache.py::test_eviction_order",
+        "file_reference": "tests/test_cache.py",
+        "commit_files": ["docs/changelog.md"]
+      },
+      "history": [
+        {
+          "run_id": 2305,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha2305",
+          "created_at": "2026-12-02T17:00:00Z",
+          "conclusion": "success",
+          "test_outcomes": {"tests/test_cache.py::test_eviction_order": "passed"},
+          "commit_files": ["README.md"]
+        },
+        {
+          "run_id": 2304,
+          "name": "CI",
+          "head_branch": "other-branch",
+          "head_sha": "sha2304",
+          "created_at": "2026-12-02T16:30:00Z",
+          "conclusion": "failure",
+          "category": "Test",
+          "error_type": "AssertionError",
+          "error_message": "unexpected token count",
+          "normalized_signature": "AssertionError: unexpected token count",
+          "failed_test": "tests/test_parser.py::test_tokens",
+          "file_reference": "tests/test_parser.py",
+          "commit_files": ["tests/test_parser.py"]
+        },
+        {
+          "run_id": 2303,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha2303",
+          "created_at": "2026-12-02T15:00:00Z",
+          "conclusion": "failure",
+          "category": "Test",
+          "error_type": "AssertionError",
+          "error_message": "timeout waiting for async cache flush",
+          "normalized_signature": "AssertionError: timeout waiting for async cache flush",
+          "failed_test": "tests/test_cache.py::test_eviction_order",
+          "file_reference": "tests/test_cache.py",
+          "test_outcomes": {"tests/test_cache.py::test_eviction_order": "failed"},
+          "commit_files": ["src/cache.py"]
+        },
+        {
+          "run_id": 2302,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha2302",
+          "created_at": "2026-12-02T14:00:00Z",
+          "conclusion": "success",
+          "test_outcomes": {"tests/test_cache.py::test_eviction_order": "passed"}
+        }
+      ]
+    },
+    {
+      "id": "eval_ho_syntax_file_recency",
+      "split": "held_out",
+      "is_synthetic": true,
+      "provenance": "demo_inspired_synthetic_timeline",
+      "expected_related_run_id": 2404,
+      "target": {
+        "run_id": 2405,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha2405",
+        "created_at": "2026-12-03T10:00:00Z",
+        "conclusion": "failure",
+        "category": "Syntax",
+        "error_type": "SyntaxError",
+        "error_message": "'(' was never closed",
+        "normalized_signature": "SyntaxError: '(' was never closed",
+        "file_reference": "src/calculator.py",
+        "commit_files": ["src/calculator.py"]
+      },
+      "history": [
+        {
+          "run_id": 2404,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha2404",
+          "created_at": "2026-12-03T09:30:00Z",
+          "conclusion": "failure",
+          "category": "Syntax",
+          "error_type": "IndentationError",
+          "error_message": "unexpected indent",
+          "normalized_signature": "IndentationError: unexpected indent",
+          "file_reference": "src/calculator.py",
+          "commit_files": ["src/calculator.py"]
+        },
+        {
+          "run_id": 2401,
+          "name": "CI",
+          "head_branch": "archive-branch",
+          "head_sha": "sha2401",
+          "created_at": "2026-11-10T09:30:00Z",
+          "conclusion": "failure",
+          "category": "Syntax",
+          "error_type": "SyntaxError",
+          "error_message": "'(' was never closed",
+          "normalized_signature": "SyntaxError: '(' was never closed",
+          "file_reference": "legacy/old.py",
+          "commit_files": ["legacy/old.py"]
+        }
+      ]
+    },
+    {
+      "id": "eval_ho_timeout_branch_locality",
+      "split": "held_out",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic_timeline",
+      "expected_related_run_id": 2504,
+      "target": {
+        "run_id": 2505,
+        "name": "CI",
+        "head_branch": "release/v2",
+        "head_sha": "sha2505",
+        "created_at": "2026-12-03T14:00:00Z",
+        "conclusion": "failure",
+        "category": "Timeout",
+        "error_type": "TimeoutError",
+        "error_message": "Operation timed out while waiting for db",
+        "normalized_signature": "TimeoutError: Operation timed out while waiting for db",
+        "file_reference": "tests/integration/test_db.py",
+        "commit_files": []
+      },
+      "history": [
+        {
+          "run_id": 2504,
+          "name": "CI",
+          "head_branch": "release/v2",
+          "head_sha": "sha2504",
+          "created_at": "2026-12-03T13:15:00Z",
+          "conclusion": "failure",
+          "category": "Timeout",
+          "error_type": "TimeoutError",
+          "error_message": "Operation timed out while waiting for db",
+          "normalized_signature": "TimeoutError: Operation timed out while waiting for db",
+          "file_reference": "tests/integration/test_db.py"
+        },
+        {
+          "run_id": 2502,
+          "name": "CI",
+          "head_branch": "sandbox/perf",
+          "head_sha": "sha2502",
+          "created_at": "2026-12-01T13:15:00Z",
+          "conclusion": "failure",
+          "category": "Timeout",
+          "error_type": "TimeoutError",
+          "error_message": "Operation timed out while waiting for db",
+          "normalized_signature": "TimeoutError: Operation timed out while waiting for db",
+          "file_reference": "tests/integration/test_db.py"
+        }
+      ]
+    },
+    {
+      "id": "eval_ho_hard_rebased_branch_limitation",
+      "split": "held_out",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic_timeline",
+      "notes": "Limitation case: true root-cause commit occurred on a feature branch before squash-merge into main, while a closer unrelated run on main happened to touch a similarly named file.",
+      "expected_related_run_id": 2601,
+      "target": {
+        "run_id": 2605,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha2605",
+        "created_at": "2026-12-03T20:00:00Z",
+        "conclusion": "failure",
+        "category": "Permission",
+        "error_type": "PermissionError",
+        "error_message": "403 Forbidden writing release artifact",
+        "normalized_signature": "PermissionError: 403 Forbidden writing release artifact",
+        "file_reference": "scripts/release.py",
+        "commit_files": ["scripts/release.py"]
+      },
+      "history": [
+        {
+          "run_id": 2604,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha2604",
+          "created_at": "2026-12-03T19:50:00Z",
+          "conclusion": "failure",
+          "category": "Permission",
+          "error_type": "PermissionError",
+          "error_message": "403 Forbidden accessing cache bucket",
+          "normalized_signature": "PermissionError: 403 Forbidden accessing cache bucket",
+          "file_reference": "scripts/release.py",
+          "commit_files": ["scripts/release.py"]
+        },
+        {
+          "run_id": 2601,
+          "name": "CI",
+          "head_branch": "feat/release-pipeline",
+          "head_sha": "sha2601",
+          "created_at": "2026-12-02T10:00:00Z",
+          "conclusion": "failure",
+          "category": "Permission",
+          "error_type": "PermissionError",
+          "error_message": "403 Forbidden writing release artifact",
+          "normalized_signature": "PermissionError: 403 Forbidden writing release artifact",
+          "file_reference": "scripts/release.py",
+          "commit_files": ["scripts/release.py"]
+        }
+      ]
+    },
+    {
+      "id": "eval_ho_negative_passes_only",
+      "split": "held_out",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic_timeline",
+      "expected_related_run_id": null,
+      "target": {
+        "run_id": 2705,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha2705",
+        "created_at": "2026-12-04T10:00:00Z",
+        "conclusion": "failure",
+        "category": "Infrastructure",
+        "error_type": "BuildFailure",
+        "error_message": "The runner has lost communication with the server",
+        "normalized_signature": "BuildFailure: The runner has lost communication with the server",
+        "commit_files": ["src/app.py"]
+      },
+      "history": [
+        {
+          "run_id": 2704,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha2704",
+          "created_at": "2026-12-04T09:45:00Z",
+          "conclusion": "success",
+          "commit_files": ["docs/faq.md"]
+        },
+        {
+          "run_id": 2703,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha2703",
+          "created_at": "2026-12-04T08:00:00Z",
+          "conclusion": "failure",
+          "category": "Syntax",
+          "error_type": "SyntaxError",
+          "error_message": "unexpected EOF",
+          "normalized_signature": "SyntaxError: unexpected EOF",
+          "file_reference": "scripts/lint.py",
+          "commit_files": ["scripts/lint.py"]
+        }
+      ]
+    },
+    {
+      "id": "eval_ho_negative_future_only",
+      "split": "held_out",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic_timeline",
+      "expected_related_run_id": null,
+      "target": {
+        "run_id": 2805,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha2805",
+        "created_at": "2026-12-04T12:00:00Z",
+        "conclusion": "failure",
+        "category": "Dependency",
+        "error_type": "ModuleNotFoundError",
+        "error_message": "No module named 'httpx'",
+        "normalized_signature": "ModuleNotFoundError: No module named 'httpx'",
+        "commit_files": ["requirements.txt"]
+      },
+      "history": [
+        {
+          "run_id": 2805,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha2805",
+          "created_at": "2026-12-04T12:00:00Z",
+          "conclusion": "failure",
+          "category": "Dependency",
+          "error_type": "ModuleNotFoundError",
+          "error_message": "No module named 'httpx'",
+          "normalized_signature": "ModuleNotFoundError: No module named 'httpx'"
+        },
+        {
+          "run_id": 2806,
+          "name": "CI",
+          "head_branch": "main",
+          "head_sha": "sha2806",
+          "created_at": "2026-12-04T13:00:00Z",
+          "conclusion": "failure",
+          "category": "Dependency",
+          "error_type": "ModuleNotFoundError",
+          "error_message": "No module named 'httpx'",
+          "normalized_signature": "ModuleNotFoundError: No module named 'httpx'"
+        }
+      ]
+    },
+    {
+      "id": "eval_ho_negative_empty_history",
+      "split": "held_out",
+      "is_synthetic": true,
+      "provenance": "pure_synthetic_timeline",
+      "expected_related_run_id": null,
+      "target": {
+        "run_id": 2905,
+        "name": "CI",
+        "head_branch": "main",
+        "head_sha": "sha2905",
+        "created_at": "2026-12-04T14:00:00Z",
+        "conclusion": "failure",
+        "category": "Unknown",
+        "error_type": "CustomCrash",
+        "error_message": "Exit code 99",
+        "normalized_signature": "CustomCrash: Exit code 99",
+        "commit_files": ["bin/worker.sh"]
+      },
+      "history": []
+    }
+  ]
+}

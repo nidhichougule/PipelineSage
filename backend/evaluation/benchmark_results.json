@@ -1,0 +1,274 @@
+{
+  "generated_at_utc": "2026-12-04T18:51:08.219690+00:00",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.11.9",
+    "git_commit_sha": "8c7e24a"
+  },
+  "classification": {
+    "dataset_version": "1.0.0",
+    "dataset_sha256_prefix": "b0d38adbd79b45f5",
+    "total_cases": 24,
+    "contains_real_github_logs": false,
+    "provenance_counts": {
+      "pure_synthetic": 19,
+      "demo_inspired_synthetic": 5
+    },
+    "correct_predictions": 22,
+    "accuracy": 0.9167,
+    "macro_f1": 0.9185,
+    "per_category": {
+      "No Failure": {
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "Dependency": {
+        "support": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "Test": {
+        "support": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "Syntax": {
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "Configuration": {
+        "support": 3,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8
+      },
+      "Timeout": {
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "Infrastructure": {
+        "support": 3,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8
+      },
+      "Permission": {
+        "support": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "Unknown": {
+        "support": 2,
+        "tp": 2,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667
+      }
+    },
+    "confusion_matrix": {
+      "No Failure": {
+        "No Failure": 2,
+        "Dependency": 0,
+        "Test": 0,
+        "Syntax": 0,
+        "Configuration": 0,
+        "Timeout": 0,
+        "Infrastructure": 0,
+        "Permission": 0,
+        "Unknown": 0
+      },
+      "Dependency": {
+        "No Failure": 0,
+        "Dependency": 3,
+        "Test": 0,
+        "Syntax": 0,
+        "Configuration": 0,
+        "Timeout": 0,
+        "Infrastructure": 0,
+        "Permission": 0,
+        "Unknown": 0
+      },
+      "Test": {
+        "No Failure": 0,
+        "Dependency": 0,
+        "Test": 4,
+        "Syntax": 0,
+        "Configuration": 0,
+        "Timeout": 0,
+        "Infrastructure": 0,
+        "Permission": 0,
+        "Unknown": 0
+      },
+      "Syntax": {
+        "No Failure": 0,
+        "Dependency": 0,
+        "Test": 0,
+        "Syntax": 2,
+        "Configuration": 0,
+        "Timeout": 0,
+        "Infrastructure": 0,
+        "Permission": 0,
+        "Unknown": 0
+      },
+      "Configuration": {
+        "No Failure": 0,
+        "Dependency": 0,
+        "Test": 0,
+        "Syntax": 0,
+        "Configuration": 2,
+        "Timeout": 0,
+        "Infrastructure": 0,
+        "Permission": 0,
+        "Unknown": 1
+      },
+      "Timeout": {
+        "No Failure": 0,
+        "Dependency": 0,
+        "Test": 0,
+        "Syntax": 0,
+        "Configuration": 0,
+        "Timeout": 2,
+        "Infrastructure": 0,
+        "Permission": 0,
+        "Unknown": 0
+      },
+      "Infrastructure": {
+        "No Failure": 0,
+        "Dependency": 0,
+        "Test": 0,
+        "Syntax": 0,
+        "Configuration": 0,
+        "Timeout": 0,
+        "Infrastructure": 2,
+        "Permission": 0,
+        "Unknown": 1
+      },
+      "Permission": {
+        "No Failure": 0,
+        "Dependency": 0,
+        "Test": 0,
+        "Syntax": 0,
+        "Configuration": 0,
+        "Timeout": 0,
+        "Infrastructure": 0,
+        "Permission": 3,
+        "Unknown": 0
+      },
+      "Unknown": {
+        "No Failure": 0,
+        "Dependency": 0,
+        "Test": 0,
+        "Syntax": 0,
+        "Configuration": 0,
+        "Timeout": 0,
+        "Infrastructure": 0,
+        "Permission": 0,
+        "Unknown": 2
+      }
+    },
+    "failure_cases": [
+      {
+        "id": "cls_ho_config_hard_plain_runtime",
+        "provenance": "pure_synthetic",
+        "expected": "Configuration",
+        "predicted": "Unknown",
+        "confidence_score": 0.3,
+        "is_ambiguous": false,
+        "notes": "Hard edge case: RuntimeError with concise wording lacking explicit 'configuration error' phrase.",
+        "explanation": "Unable to classify with high confidence. The error signature does not match common CI failure categories."
+      },
+      {
+        "id": "cls_ho_infra_hard_ephemeral_apt",
+        "provenance": "pure_synthetic",
+        "expected": "Infrastructure",
+        "predicted": "Unknown",
+        "confidence_score": 0.3,
+        "is_ambiguous": false,
+        "notes": "Hard edge case: mirror/network transient failure in runner provisioning without standard infra keywords.",
+        "explanation": "Unable to classify with high confidence. The error signature does not match common CI failure categories."
+      }
+    ],
+    "latency_ms": {
+      "parser_median": 0.0247,
+      "parser_p95": 0.05,
+      "classifier_median": 0.0371,
+      "classifier_p95": 0.0676
+    }
+  },
+  "temporal": {
+    "dataset_version": "1.0.0",
+    "dataset_sha256_prefix": "9125a28d375ecabf",
+    "contains_real_github_logs": false,
+    "tuning_case_count": 4,
+    "held_out_case_count": 10,
+    "held_out_provenance_counts": {
+      "demo_inspired_synthetic_timeline": 3,
+      "pure_synthetic_timeline": 7
+    },
+    "log_only_baseline": {
+      "top1": 0.5714,
+      "top3": 1.0,
+      "mrr": 0.7857,
+      "false_positive_rate": 0.0
+    },
+    "temporal_correlator": {
+      "top1": 0.8571,
+      "top3": 1.0,
+      "mrr": 0.9286,
+      "false_positive_rate": 0.0
+    },
+    "failure_cases": [
+      {
+        "id": "eval_ho_hard_rebased_branch_limitation",
+        "provenance": "pure_synthetic_timeline",
+        "expected_run_id": 2601,
+        "predicted_ranked_run_ids": [
+          2604,
+          2601
+        ],
+        "notes": "Limitation case: true root-cause commit occurred on a feature branch before squash-merge into main, while a closer unrelated run on main happened to touch a similarly named file."
+      }
+    ],
+    "latency_ms": {
+      "correlate_median": 0.1313,
+      "correlate_p95": 0.2584,
+      "end_to_end_median": 0.1616,
+      "end_to_end_p95": 0.2889
+    }
+  }
+}
