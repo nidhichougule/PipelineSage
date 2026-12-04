@@ -129,8 +129,11 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Added static container configuration & security tests (`backend/tests/test_container_config.py`).
 - [ ] Outstanding verification: Docker Desktop (`docker` / `docker compose`) is not installed on this Windows host, so image builds, container startup, service-to-service health checks, and persistent database volume restart checks remain pending.
 
-### Phase 12: GitHub Actions CI for PipelineSage
-- **Goal**: Automate testing, linting, and Docker building for PipelineSage repository.
+### Phase 12: GitHub Actions CI for PipelineSage [Completed]
+- [x] Created `.github/workflows/ci.yml` with least-privilege `permissions: contents: read` and zero repository secrets required.
+- [x] Added three focused CI jobs: `backend-tests` (compile check, Alembic offline PostgreSQL DDL check, full `pytest -v`), `frontend-build-and-test` (`npm ci`, `node --test`, `npm run build`, bundle secret scan), and `security-and-static-checks` (tracked-file hygiene, non-test secret pattern scan, YAML validation), with `$GITHUB_STEP_SUMMARY` reporting.
+- [x] Intentionally omitted mandatory Docker image builds until Dockerfiles are verified locally or via an environment with Docker available; documented local CI reproduction in `README.md`.
+- [x] Added CI workflow validation test (`backend/tests/test_ci_workflow.py`).
 
 ### Phase 13: Prometheus Telemetry & Monitoring
 - **Goal**: Export application metrics (HTTP latency, triage throughput, error distributions).
@@ -145,4 +148,4 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 
 ## 4. Immediate Next Step
 
-Phase 11 containerization files (`Dockerfile`s, `.dockerignore`, `compose.yaml`) are authored and statically validated (live Docker build/startup remains pending Docker Desktop installation). Next is Phase 12: GitHub Actions CI for PipelineSage.
+Phase 12 (GitHub Actions CI for PipelineSage) is complete and verified locally. Next is Phase 13: Prometheus telemetry and monitoring.

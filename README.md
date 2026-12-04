@@ -141,6 +141,19 @@ DATABASE_URL=postgresql+psycopg2://postgres:postgres@localhost:5432/pipelinesage
 
 > **Security Note**: Never commit actual GitHub tokens or database passwords to version control. Keep `.env` included in `.gitignore` at all times.
 
+### Reproducing GitHub Actions CI Locally
+The repository workflow (`.github/workflows/ci.yml`) runs backend tests/static checks, frontend tests/production build, and repository secret/hygiene checks without requiring Docker or secrets:
+```powershell
+# 1. Backend checks (from backend/)
+.\.venv\Scripts\python.exe -m compileall -q app evaluation tests
+.\.venv\Scripts\alembic.exe upgrade head --sql | Out-Null
+.\.venv\Scripts\python.exe -m pytest -v
+
+# 2. Frontend checks (from frontend/)
+node --test src/services/api.test.js
+npm run build
+```
+
 ---
 
 ## 7. License & Academic Integrity
