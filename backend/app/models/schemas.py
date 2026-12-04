@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from enum import Enum
 from typing import List, Optional
 from pydantic import BaseModel, Field
 
@@ -152,3 +153,61 @@ class LogParseRequest(BaseModel):
 
     raw_logs: str = Field(..., max_length=5_242_880, description="Raw log stream up to 5 MB")
     failed_step_hint: Optional[str] = Field(default=None, description="Optional step name hint from job metadata")
+
+
+# --- Failure Classifier Schemas ---
+
+
+class FailureCategory(str, Enum):
+    """Standardized failure categories supported by PipelineSage."""
+
+    NO_FAILURE = "No Failure"
+    DEPENDENCY = "Dependency"
+    TEST = "Test"
+    SYNTAX = "Syntax"
+    CONFIGURATION = "Configuration"
+    TIMEOUT = "Timeout"
+    INFRASTRUCTURE = "Infrastructure"
+    PERMISSION = "Permission"
+    UNKNOWN = "Unknown"
+
+
+class ClassificationResult(BaseModel):
+    """Explainable failure classification output."""
+
+    category: FailureCategory
+    confidence_score: float = Field(
+        ...,
+        ge=0.0,
+        le=1.0,
+        description="Heuristic confidence score based on rule weights (not a calibrated probability)",
+    )
+    matched_evidence: List[str] = Field(
+        default_factory=list,
+        description="List of specific log signals and rules supporting this prediction",
+    )
+    alternative_category: Optional[FailureCategory] = Field(
+        default=None,
+        description="Second highest category if evidence was ambiguous or competing",
+    )
+    alternative_score: Optional[float] = Field(
+        default=None,
+        description="Confidence score of the alternative category",
+    )
+    is_ambiguous: bool = Field(
+        default=False,
+        description="Whether competing evidence was within conservative ambiguity threshold (delta < 0.20)",
+    )
+    explanation: str = Field(
+        ...,
+        description="Human-readable synthesis explaining the classification rationale",
+    )
+
+
+class ClassifyRequest(BaseModel):
+    """Input payload for failure classification."""
+
+    parsed_error: Optional[ParsedError] = Field(default=None, description="Pre-parsed error structure")
+    raw_logs: Optional[str] = Field(default=None, max_length=5_242_880, description="Raw log text to parse and classify")
+    failed_step_hint: Optional[str] = Field(default=None, description="Optional pipeline step hint")
+    job_conclusion: Optional[str] = Field(default=None, description="GitHub job conclusion (e.g. failure, timed_out)")

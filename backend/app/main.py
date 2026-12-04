@@ -7,6 +7,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import get_settings
 from app.models.schemas import ErrorResponse
+from app.routes.classifier import router as classifier_router
 from app.routes.github import router as github_router
 from app.routes.health import router as health_router
 from app.routes.log_parser import router as parser_router
@@ -93,6 +94,7 @@ def create_application() -> FastAPI:
     app.include_router(health_router)
     app.include_router(github_router)
     app.include_router(parser_router)
+    app.include_router(classifier_router)
 
     return app
 

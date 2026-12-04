@@ -84,13 +84,13 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Implement stateless POST /api/v1/parser/parse and orchestrated GET /api/v1/parser/jobs/{job_id}.
 - [x] Add comprehensive security test suite verifying rejection of domain bypasses, ports, and credentials.
 
-### Phase 6: Failure Classifier (Rule-Based & TF-IDF Baseline)
-- **Goal**: Categorize extracted errors into a taxonomy.
-- **Categories**: Dependency, Syntax, Test, Build, Environment, Network, Configuration, Unknown.
-- **Key Modules**:
-  - `backend/app/analyzers/failure_classifier.py`: Rule-based pattern matching engine + confidence heuristic.
-  - Baseline comparison script with TF-IDF + Logistic Regression / Naive Bayes.
-- **Verification**: Precision and recall metrics on a labeled log test set.
+### Phase 6: Failure Classifier (Rule-Based Baseline) [Completed]
+- [x] Pure Python deterministic FailureClassifier with 8 failure categories + No Failure outcome.
+- [x] Multi-signal scoring engine combining exception types, step names, file references, context keywords, and job conclusions.
+- [x] Transparent heuristic confidence scores (0.0–1.0) with conservative ambiguity handling (delta < 0.20).
+- [x] Curated synthetic benchmark dataset in backend/tests/fixtures/eval_dataset.json (17 clearly labelled synthetic scenarios; not production accuracy).
+- [x] Stateless POST /api/v1/classifier/classify and orchestrated GET /api/v1/classifier/jobs/{job_id}.
+- [x] Known limitation: live GitHub Actions job-log retrieval remains unverified locally until a GitHub token with `Actions: read` permission is configured in `backend/.env`.
 
 ### Phase 7: Temporal Failure-Correlation Engine (Core Contribution)
 - **Goal**: Implement the correlation algorithm that leverages historical context.
@@ -139,4 +139,4 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 
 ## 4. Immediate Next Step
 
-With Phase 0 documentation completed, Phase 1 (Backend Foundation) will initialize the Python virtual environment, install FastAPI and uvicorn, and create the baseline modular directory structure.
+Phase 6 (Failure Classifier) is complete and verified against unit tests and curated synthetic fixtures. Next is Phase 7: Temporal Failure-Correlation Engine (`backend/app/analyzers/temporal_correlator.py`).

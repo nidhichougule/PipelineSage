@@ -1,0 +1,189 @@
+[
+  {
+    "id": "dep_modulenotfound",
+    "name": "Dependency - ModuleNotFoundError",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Run tests with scenario\n2026-11-13T19:00:01.000Z =================== FAILURES ===================\n2026-11-13T19:00:01.000Z _________________ test_dependency_scenario _________________\n2026-11-13T19:00:01.000Z src/calculator.py:26: in import_module\n2026-11-13T19:00:01.000Z     import terraform_validator\n2026-11-13T19:00:01.000Z E   ModuleNotFoundError: No module named 'terraform_validator'\n2026-11-13T19:00:02.000Z =================== 1 failed in 0.05s ===================",
+    "failed_step_hint": "Run tests with scenario",
+    "job_conclusion": "failure",
+    "expected_category": "Dependency",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "dep_pip_resolution",
+    "name": "Dependency - Pip Package Not Found",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Run pip install -r requirements.txt\n2026-11-13T19:00:01.000Z ERROR: Could not find a version that satisfies the requirement requests==99.9.9 (from versions: none)\n2026-11-13T19:00:01.000Z ERROR: No matching distribution found for requests==99.9.9\n2026-11-13T19:00:02.000Z ##[error]Process completed with exit code 1.",
+    "failed_step_hint": "Install dependencies",
+    "job_conclusion": "failure",
+    "expected_category": "Dependency",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "test_assertion",
+    "name": "Test - Standard AssertionError",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Run pytest\n2026-11-13T19:00:01.000Z =================== FAILURES ===================\n2026-11-13T19:00:01.000Z _________________ test_assertion_scenario _________________\n2026-11-13T19:00:01.000Z tests/scenarios/test_assertion_failure.py:12: in test_assertion_scenario\n2026-11-13T19:00:01.000Z     assert add(2, 2) == 5\n2026-11-13T19:00:01.000Z E   AssertionError: Calculation regression: expected 5, got 4\n2026-11-13T19:00:02.000Z FAILED tests/scenarios/test_assertion_failure.py::test_assertion_scenario - AssertionError: Calculation regression: expected 5, got 4\n2026-11-13T19:00:02.000Z =================== 1 failed in 0.08s ===================",
+    "failed_step_hint": "Run pytest",
+    "job_conclusion": "failure",
+    "expected_category": "Test",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "test_parameterized",
+    "name": "Test - Parameterized Pytest Failure",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Run test suite\n2026-11-13T19:00:01.000Z tests/test_calculator.py:45: in test_add\n2026-11-13T19:00:01.000Z     assert actual == expected\n2026-11-13T19:00:01.000Z E   AssertionError: assert 7 == 8\n2026-11-13T19:00:02.000Z FAILED tests/test_calculator.py::test_add[2-3] - AssertionError: assert 7 == 8\n2026-11-13T19:00:02.000Z =================== 1 failed in 0.12s ===================",
+    "failed_step_hint": "Run test suite",
+    "job_conclusion": "failure",
+    "expected_category": "Test",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "syntax_indentation",
+    "name": "Syntax - IndentationError",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Run python -m app.main\n2026-11-13T19:00:01.000Z   File \"src/calculator.py\", line 15\n2026-11-13T19:00:01.000Z     return a + b\n2026-11-13T19:00:01.000Z IndentationError: unexpected indent\n2026-11-13T19:00:02.000Z ##[error]Process completed with exit code 1.",
+    "failed_step_hint": "Run python -m app.main",
+    "job_conclusion": "failure",
+    "expected_category": "Syntax",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "syntax_unclosed_paren",
+    "name": "Syntax - SyntaxError",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Run python -m app.main\n2026-11-13T19:00:01.000Z   File \"src/calculator.py\", line 20\n2026-11-13T19:00:01.000Z     def broken_function(\n2026-11-13T19:00:01.000Z                        ^\n2026-11-13T19:00:01.000Z SyntaxError: '(' was never closed\n2026-11-13T19:00:02.000Z ##[error]Process completed with exit code 1.",
+    "failed_step_hint": "Run python -m app.main",
+    "job_conclusion": "failure",
+    "expected_category": "Syntax",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "config_missing_env",
+    "name": "Configuration - Missing Required Environment Variable",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Run tests with scenario\n2026-11-13T19:00:01.000Z tests/scenarios/test_config_failure.py:10: in test_config_scenario\n2026-11-13T19:00:01.000Z     load_config()\n2026-11-13T19:00:01.000Z src/calculator.py:35: in load_config\n2026-11-13T19:00:01.000Z     raise ValueError(\"Required environment variable 'APP_CONFIG_PATH' is missing\")\n2026-11-13T19:00:01.000Z E   ValueError: Required environment variable 'APP_CONFIG_PATH' is missing\n2026-11-13T19:00:02.000Z =================== 1 failed in 0.05s ===================",
+    "failed_step_hint": "Validate environment",
+    "job_conclusion": "failure",
+    "expected_category": "Configuration",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "config_yaml_parser",
+    "name": "Configuration - YAML Parser Error",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Run configuration validation\n2026-11-13T19:00:01.000Z yaml.parser.ParserError: while parsing a block mapping in config.yml line 12\n2026-11-13T19:00:01.000Z expected <block end>, but found '<scalar>'\n2026-11-13T19:00:02.000Z ##[error]Process completed with exit code 1.",
+    "failed_step_hint": "Validate config",
+    "job_conclusion": "failure",
+    "expected_category": "Configuration",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "timeout_runner",
+    "name": "Timeout - Runner Maximum Execution Limit",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Run long computation\n2026-11-13T19:05:00.000Z ##[error]The job running on runner GitHub Actions 2 has exceeded the maximum execution time of 5 minutes.\n2026-11-13T19:05:01.000Z ##[error]Execution timed out after 300 seconds.",
+    "failed_step_hint": "Run long computation",
+    "job_conclusion": "timed_out",
+    "expected_category": "Timeout",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "timeout_asyncio",
+    "name": "Timeout - Async Timeout Exception",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Run integration tests\n2026-11-13T19:00:30.000Z TimeoutError: Operation timed out while waiting for connection to database\n2026-11-13T19:00:30.000Z ##[error]Process completed with exit code 1.",
+    "failed_step_hint": "Run integration tests",
+    "job_conclusion": "failure",
+    "expected_category": "Timeout",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "infra_runner_lost",
+    "name": "Infrastructure - Runner Connection Lost",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Set up runner\n2026-11-13T19:00:15.000Z ##[error]The runner has lost communication with the server. Hosted runner died unexpectedly.\n2026-11-13T19:00:16.000Z ##[error]Runner failure: connection closed.",
+    "failed_step_hint": "Set up runner",
+    "job_conclusion": "failure",
+    "expected_category": "Infrastructure",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "infra_disk_space",
+    "name": "Infrastructure - No Space Left on Device",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Build Docker image\n2026-11-13T19:00:45.000Z docker: write /var/lib/docker/tmp: no space left on device\n2026-11-13T19:00:46.000Z ##[error]Process completed with exit code 1.",
+    "failed_step_hint": "Build Docker image",
+    "job_conclusion": "failure",
+    "expected_category": "Infrastructure",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "perm_file_access",
+    "name": "Permission - PermissionError",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Deploy certificates\n2026-11-13T19:00:05.000Z   File \"deploy.py\", line 42, in write_cert\n2026-11-13T19:00:05.000Z     with open('/etc/ssl/cert.pem', 'w') as f:\n2026-11-13T19:00:05.000Z PermissionError: [Errno 13] Permission denied: '/etc/ssl/cert.pem'\n2026-11-13T19:00:06.000Z ##[error]Process completed with exit code 1.",
+    "failed_step_hint": "Deploy certificates",
+    "job_conclusion": "failure",
+    "expected_category": "Permission",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "perm_registry_auth",
+    "name": "Permission - 403 Forbidden Registry Push",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Push container image\n2026-11-13T19:00:10.000Z Authentication failed for container registry.\n2026-11-13T19:00:10.000Z 403 Forbidden: access denied for user ci-bot\n2026-11-13T19:00:11.000Z ##[error]Process completed with exit code 1.",
+    "failed_step_hint": "Push container image",
+    "job_conclusion": "failure",
+    "expected_category": "Permission",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "no_failure_success",
+    "name": "No Failure - Clean Test Run",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Run tests\n2026-11-13T19:00:02.000Z =================== 34 passed in 0.14s ===================",
+    "failed_step_hint": null,
+    "job_conclusion": "success",
+    "expected_category": "No Failure",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "unknown_generic_error",
+    "name": "Unknown - Unrecognized Error Signals",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Execute custom binary\n2026-11-13T19:00:05.000Z GeneralFault: An anomalous state was reached in subsystem alpha\n2026-11-13T19:00:06.000Z ##[error]Process completed with exit code 99.",
+    "failed_step_hint": "Execute custom binary",
+    "job_conclusion": "failure",
+    "expected_category": "Unknown",
+    "expected_ambiguous": false
+  },
+  {
+    "id": "ambiguous_assertion_and_dependency",
+    "name": "Ambiguous - Assertion Inside Dependency Verification",
+    "is_synthetic": true,
+    "source": "curated_synthetic_fixture",
+    "raw_logs": "2026-11-13T19:00:00.000Z ##[group]Install dependencies\n2026-11-13T19:00:01.000Z   File \"setup_check.py\", line 18\n2026-11-13T19:00:01.000Z     assert is_installed('requests'), 'pip install failed'\n2026-11-13T19:00:01.000Z AssertionError: pip install failed\n2026-11-13T19:00:02.000Z ##[error]Process completed with exit code 1.",
+    "failed_step_hint": "Install dependencies",
+    "job_conclusion": "failure",
+    "expected_category": "Test",
+    "expected_ambiguous": true
+  }
+]
