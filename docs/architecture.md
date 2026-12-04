@@ -33,7 +33,22 @@ flowchart TD
 
 ---
 
-## 3. Diagnostic Flow (Live vs. Fallback)
+## 3. Temporal Correlation Engine (`TemporalCorrelator`)
+
+`TemporalCorrelator` (`backend/app/analyzers/temporal_correlator.py`) accepts a `CorrelationTarget` and an explicitly supplied sequence of `HistoricalRunRecord` items. Before computing recurrence or ranking candidates, `_prefilter_history` excludes the target run ID, excludes future runs (`created_at > target.created_at`), and deduplicates `(run.id, job.id)` events.
+
+It evaluates five heuristic signals per candidate:
+1. **`signature_similarity` (`0.30`)**: Exact `normalized_signature` match (`1.0`), same `error_type` + token Jaccard (`0.40–0.90`), or matching `FailureCategory` (`0.25`).
+2. **`temporal_proximity` (`0.20`)**: Exponential 24h decay weighted by a branch-name heuristic (`1.0` same branch, `0.60` default branch fallback, `0.35` other branches) — explicitly noted as a heuristic, not proof of shared git ancestry.
+3. **`candidate_changed_file_relevance` (`0.25`)**: Evaluates **only** the historical candidate commit's `changed_files` against target failure file references and category patterns; target commit relevance is computed separately in `TargetCommitRelevance` and never substituted for missing candidate diffs.
+4. **`failure_recurrence` (`0.15`)**: Frequency of the signature/error type across deduplicated, pre-filtered prior failures (`min(1.0, count / 4)`).
+5. **`test_flakiness` (`0.10`)**: Pass/fail transition rate computed **only** when `>= 2` explicit per-test observations (`test_outcomes` or `parsed_error.failed_test`) exist; never inferred from overall workflow `success` status.
+
+Missing signals set `available=False` with `missing_reason`, and composite scores apply coverage damping (`base_score * (0.50 + 0.50 * coverage)`).
+
+---
+
+## 4. Diagnostic Flow (Live vs. Fallback)
 
 ```mermaid
 sequenceDiagram
@@ -62,9 +77,13 @@ sequenceDiagram
 
 ---
 
-## 4. Security Architecture
+## 5. Security Architecture & Verification Status
 
 1. **Zero Tokens in Browser**: The React frontend never reads, stores, or transmits `GITHUB_PERSONAL_ACCESS_TOKEN`.
 2. **Signed Log Redirect Isolation**: `GitHubService.get_job_raw_logs` disables automatic redirects (`follow_redirects=False`), validates HTTPS scheme, default port, no userinfo/fragments, and strict hostname allowlists (`*.actions.githubusercontent.com`, `*.githubusercontent.com`, `*.s3*.amazonaws.com`), then streams the download **without** forwarding the `Authorization` header.
 3. **Bounded Streaming & Redaction**: Log downloads cap at `5 MB` (`is_truncated=True` on overflow), and `LogParser.redact_sensitive` masks `ghp_`, `github_pat_`, `Bearer`, `AKIA`, and key/secret patterns.
 4. **Bounded Telemetry Labels**: Prometheus metrics use FastAPI route templates (never raw URLs, IDs, repo names, or tokens).
+
+### Verified vs. Pending Functionality
+- **Verified**: FastAPI REST endpoints, `LogParser`, `FailureClassifier`, `TemporalCorrelator`, React UI + API client, SQLAlchemy/Alembic on SQLite + live PostgreSQL 16 (via Docker Compose CI `#47405356032`), Prometheus `/metrics` + live scrape (in Docker Compose CI `#47405356032`), and GitHub Actions CI (`#47403740045`).
+- **Pending**: Live GitHub job-log download with an `actions:read` token in `backend/.env`, HTTP/DB wiring for `TemporalCorrelator`, and live Kubernetes cluster apply (`kubectl`/`kind`).

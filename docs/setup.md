@@ -76,7 +76,7 @@ docker compose --profile monitoring up -d
 ---
 
 ## 4. Kubernetes Deployment
-See [k8s/README.md](file:///C:/Users/nidhi%20chougule/Documents/PipelineSage/k8s/README.md) for namespace creation, imperative `Secret` creation, `kind`/`minikube` cluster sizing (`8 GB RAM` host considerations), rollout/rollback commands, and cleanup. Live cluster execution remains pending local `kubectl`/`kind` installation.
+See [k8s/README.md](../k8s/README.md) for namespace creation, imperative `Secret` creation, `kind`/`minikube` cluster sizing (`8 GB RAM` host considerations), rollout/rollback commands, and cleanup. Live cluster execution remains pending local `kubectl`/`kind` installation.
 
 ---
 

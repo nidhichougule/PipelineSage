@@ -148,9 +148,9 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [ ] Outstanding verification: `kubectl`, `kind`, and `minikube` are not installed on this Windows host, so live cluster deployment, rollout/rollback, and pod readiness checks remain pending.
 
 ### Phase 15: Final Documentation & Portfolio Presentation [Completed]
-- [x] Updated `README.md` with system overview, Mermaid architecture diagram, live UI screenshots (`docs/images/dashboard_live.png`, `docs/images/diagnosis_live.png`), quickstart, security summary, measured evaluation summary, and resume/interview talking points.
-- [x] Authored dedicated documentation in `docs/`: `docs/architecture.md`, `docs/api.md`, `docs/evaluation.md`, `docs/setup.md`, and `docs/demo_walkthrough.md` covering all 5 `PipelineSage-demo` scenarios.
-- [x] Verified every claimed feature, endpoint, metric, and verification status matches the actual repository and CI/runtime outputs.
+- [x] Updated `README.md` with overview, Mermaid architecture diagram, live UI screenshots (`docs/images/dashboard_live.png`, `docs/images/diagnosis_live.png`), Windows & Docker Compose setup, API/demo/evaluation summaries, Prometheus & Kubernetes instructions, and limitations.
+- [x] Authored `docs/PORTFOLIO.md` (resume bullets, GitHub summary, 60–90s interview pitch, technical trade-offs, 5 interview Q&As, and honest limitations) plus `docs/architecture.md`, `docs/api.md`, `docs/evaluation.md`, `docs/setup.md`, and `docs/demo_walkthrough.md`.
+- [x] Verified every claimed feature, endpoint, metric, internal link, and verification status matches the actual repository and CI/runtime outputs.
 
 ---
 

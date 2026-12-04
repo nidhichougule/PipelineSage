@@ -14,9 +14,9 @@ From `backend/`:
 .\.venv\Scripts\python.exe -m evaluation.run_evaluation
 ```
 This regenerates:
-- [BENCHMARK_REPORT.md](file:///C:/Users/nidhi%20chougule/Documents/PipelineSage/backend/evaluation/BENCHMARK_REPORT.md)
-- [benchmark_results.json](file:///C:/Users/nidhi%20chougule/Documents/PipelineSage/backend/evaluation/benchmark_results.json)
-- [benchmark_chart.svg](file:///C:/Users/nidhi%20chougule/Documents/PipelineSage/backend/evaluation/benchmark_chart.svg)
+- [BENCHMARK_REPORT.md](../backend/evaluation/BENCHMARK_REPORT.md)
+- [benchmark_results.json](../backend/evaluation/benchmark_results.json)
+- [benchmark_chart.svg](../backend/evaluation/benchmark_chart.svg)
 
 ---
 

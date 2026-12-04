@@ -8,17 +8,18 @@
 
 ---
 
-## 1. Problem & Implemented Capabilities
+## 1. Overview & Problem Statement
 
-When GitHub Actions builds fail, developers sift through noisy logs to find the first meaningful error, distinguish application bugs from environment/config/infrastructure issues, and correlate failures with recent repository history. **PipelineSage** turns CI/CD metadata and logs into transparent, evidence-backed diagnostics:
+When GitHub Actions builds fail, developers manually sift through long, noisy logs to locate the first meaningful error, separate application bugs from environment or infrastructure issues, and guess which recent change introduced the regression. **PipelineSage** turns workflow metadata and logs into transparent, evidence-backed diagnostics—reporting heuristic scores, ambiguity flags, and missing-evidence indicators rather than unverified guesses.
 
-1. **Async GitHub REST Integration** (`backend/app/services/github_service.py`): Retrieves repository summaries, paginated workflow runs, job/step conclusions, and raw job logs (with explicit 302 redirect allowlist validation, unauthenticated signed-URL streaming, and a 5 MB download ceiling).
-2. **Deterministic Log Parser** (`backend/app/analyzers/log_parser.py`): Strips ANSI/timestamps, redacts common credentials (`ghp_`, `github_pat_`, `Bearer`, `AKIA`, key/secret strings), and extracts exception types, stack frames, failed tests, file references, and normalized error signatures.
-3. **Explainable Failure Classifier** (`backend/app/analyzers/failure_classifier.py`): Classifies parsed logs into 8 failure categories (`Dependency`, `Test`, `Syntax`, `Configuration`, `Timeout`, `Infrastructure`, `Permission`, `Unknown`) plus `No Failure`, reporting heuristic confidence scores, ambiguity flags (`delta < 0.20`), and matched rules.
-4. **Temporal Failure-Correlation Engine** (`backend/app/analyzers/temporal_correlator.py`): Pure Python engine ranking caller-supplied historical runs across 5 explainable signals (signature similarity, temporal proximity with branch heuristic caveat, candidate commit changed-file relevance separated from target commit relevance, recurrence, and explicit test-level flakiness), while excluding target, duplicate, and future runs.
-5. **PostgreSQL Persistence & Alembic Migrations** (`backend/app/models/db_models.py`, `backend/app/db/`, `backend/alembic/`): Idempotent repository-scoped upserts and versioned schema migrations.
-6. **React + Vite Observability Dashboard** (`frontend/src/`): Live API integration for repository runs, job steps, parsed evidence, classification scores/ambiguity, explicit live-log-unavailable fallback, stateless raw-log triage, and labelled demo preview mode.
-7. **Containerization, CI & Observability**: Multi-stage Dockerfiles (`backend/Dockerfile`, `frontend/Dockerfile`), `compose.yaml` (verified end-to-end in GitHub Actions `ubuntu-latest`), Prometheus `/metrics` with bounded-cardinality route-template labels (`prometheus.yml`), GitHub Actions CI (`.github/workflows/ci.yml`), and Kubernetes manifests (`k8s/`).
+### Key Capabilities
+1. **GitHub Actions Integration** (`backend/app/services/github_service.py`): Async `httpx` client fetching repository metadata, paginated runs, job/step conclusions, and raw job logs (with `302` redirect hostname validation and a `5 MB` streaming cap).
+2. **Deterministic Log Parser** (`backend/app/analyzers/log_parser.py`): Strips ANSI/timestamps, redacts common credentials, and extracts exceptions, stack frames, failed tests, file references, and normalized signatures.
+3. **Explainable Failure Classifier** (`backend/app/analyzers/failure_classifier.py`): Classifies failures across 8 categories (`Dependency`, `Test`, `Syntax`, `Configuration`, `Timeout`, `Infrastructure`, `Permission`, `Unknown`) plus `No Failure`, flagging ambiguous cases (`delta < 0.20`).
+4. **Temporal Failure-Correlation Engine** (`backend/app/analyzers/temporal_correlator.py`): Pure Python 5-signal correlation engine ranking caller-supplied historical runs without claiming causation (see [docs/architecture.md](docs/architecture.md)).
+5. **PostgreSQL Persistence** (`backend/app/models/db_models.py`, `backend/app/db/`, `backend/alembic/`): SQLAlchemy 2.0 ORM, idempotent repository-scoped upserts, and Alembic migrations.
+6. **React + Vite Dashboard** (`frontend/src/`): Live API views for runs, jobs/steps, parsed evidence, classification scores, explicit `Live Job Logs Unavailable` state, stateless raw-log triage, and labelled Demo Preview mode.
+7. **Telemetry, CI & Deployment Configs**: Bounded-cardinality Prometheus `/metrics`, GitHub Actions CI (`.github/workflows/ci.yml`), Docker Compose (`compose.yaml`, verified on `ubuntu-latest`), and Kubernetes manifests (`k8s/`).
 
 ---
 
@@ -38,13 +39,13 @@ flowchart TD
     API <-->|REST JSON| UI["React + Vite Dashboard"]
 ```
 
-For detailed module boundaries and request sequences, see [docs/architecture.md](docs/architecture.md).
+Detailed module boundaries, temporal signal definitions, and verified-vs-pending status: [docs/architecture.md](docs/architecture.md).
 
 ---
 
 ## 3. UI Screenshots
 
-### Live Engineering Dashboard
+### Live Engineering Dashboard (`LIVE API MODE`)
 ![PipelineSage Live Dashboard](docs/images/dashboard_live.png)
 
 ### Failure Diagnosis & Stateless Parser View
@@ -58,8 +59,8 @@ For detailed module boundaries and request sequences, see [docs/architecture.md]
 |---|---|---|
 | **Backend API** | Python 3.11, FastAPI, Pydantic | Typed async REST API & validation |
 | **Analysis Engines** | Pure Python (`LogParser`, `FailureClassifier`, `TemporalCorrelator`) | Deterministic parsing, classification & temporal ranking |
-| **External Client** | `httpx` | Async GitHub REST API client & secure log streaming |
-| **Persistence** | PostgreSQL 16, SQLAlchemy 2.0, Alembic | Relational storage, idempotent upserts & schema migrations |
+| **External Client** | `httpx` | Async GitHub REST client & secure log streaming |
+| **Persistence** | PostgreSQL 16, SQLAlchemy 2.0, Alembic | Relational storage, idempotent upserts & migrations |
 | **Frontend UI** | React 18, Vite 5 | Developer observability dashboard |
 | **Telemetry** | `prometheus-client`, Prometheus | Bounded-cardinality `/metrics` exposition |
 | **Containers & K8s** | Docker, Docker Compose, Kubernetes YAML | Reproducible stack & local-cluster manifests |
@@ -67,103 +68,103 @@ For detailed module boundaries and request sequences, see [docs/architecture.md]
 
 ---
 
-## 5. Quickstart (Windows PowerShell & Docker Compose)
+## 5. Local Setup (Windows PowerShell & Docker Compose)
 
-### Option A: Local Development (Lightweight — Windows PowerShell)
+### Option A: Windows PowerShell (Lightweight Local Development)
 ```powershell
-# 1. Backend
+# 1. Backend (Terminal 1)
 cd backend
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 
-# 2. Frontend (separate terminal)
+# 2. Frontend (Terminal 2)
 cd frontend
 npm install
 Copy-Item .env.example .env.local
 npm run dev
 ```
-Open `http://127.0.0.1:5173/` (UI) and `http://127.0.0.1:8000/docs` (Swagger API docs).
+Open `http://127.0.0.1:5173/` (Dashboard) and `http://127.0.0.1:8000/docs` (Swagger UI).
 
-### Option B: Docker Compose (Verified on `ubuntu-latest` CI)
+### Option B: Docker Compose (Verified in GitHub Actions `ubuntu-latest`)
 ```powershell
-docker compose --profile monitoring up -d --build
+docker compose up -d --build
 docker compose exec backend alembic upgrade head
 ```
 
-Full setup & troubleshooting details: [docs/setup.md](docs/setup.md).
+### Environment Variables & GitHub Token Setup
+- Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env.local`. Never commit `.env` files.
+- `GITHUB_OWNER` / `GITHUB_REPO`: Target repository (defaults to `nidhichougule` / `PipelineSage-demo`).
+- `GITHUB_PERSONAL_ACCESS_TOKEN`: Optional for public repository/run/job metadata; **required with read-only `actions:read` permission** to download raw job logs via `/api/v1/parser/jobs/{job_id}`. Never ship tokens to the frontend.
+- `DATABASE_URL`: PostgreSQL connection string (`postgresql+psycopg2://...`).
+
+Full troubleshooting and setup notes: [docs/setup.md](docs/setup.md).
 
 ---
 
-## 6. Documentation Index
+## 6. API Endpoint Overview
 
-- **Architecture & Security Design**: [docs/architecture.md](docs/architecture.md)
-- **REST API Reference**: [docs/api.md](docs/api.md)
-- **Setup & Troubleshooting**: [docs/setup.md](docs/setup.md)
-- **Demo Walkthrough (5 GitHub Actions Scenarios)**: [docs/demo_walkthrough.md](docs/demo_walkthrough.md)
-- **Evaluation Methodology & Results**: [docs/evaluation.md](docs/evaluation.md) and [backend/evaluation/BENCHMARK_REPORT.md](backend/evaluation/BENCHMARK_REPORT.md)
-- **Kubernetes Deployment Guide**: [k8s/README.md](k8s/README.md)
+| Method & Path | Purpose |
+|---|---|
+| `GET /`, `GET /health` | Service metadata & health check |
+| `GET /metrics` | Bounded-cardinality Prometheus metrics (`METRICS_BEARER_TOKEN` optional) |
+| `GET /api/v1/github/repo`, `/runs`, `/runs/{run_id}`, `/runs/{run_id}/jobs` | GitHub repository, paginated workflow runs, and job/step metadata |
+| `POST /api/v1/parser/parse`, `GET /api/v1/parser/jobs/{job_id}` | Stateless raw-log parsing or GitHub job-log parsing |
+| `POST /api/v1/classifier/classify`, `GET /api/v1/classifier/jobs/{job_id}` | Deterministic 8-category failure classification with heuristic score & ambiguity |
+
+Full request/response payloads and PowerShell examples: [docs/api.md](docs/api.md).
 
 ---
 
-## 7. Measured Evaluation Summary (Synthetic & Demo-Inspired Fixtures)
+## 7. GitHub Actions Demo Scenarios
 
-> **Honest Scope**: Frozen evaluation sets (`contains_real_github_logs: false`) measure deterministic behavior on small synthetic and demo-inspired datasets—**not** production accuracy.
+Five reproducible scenarios run in [`nidhichougule/PipelineSage-demo`](https://github.com/nidhichougule/PipelineSage-demo):
+- **Success** (`#43477668069`), **Dependency** (`#43486861294`), **Assertion** (`#43487102443`), **Syntax** (`#43487107216`), and **Configuration** (`#43487114592`).
 
-- **Classification (`n=24` held-out synthetic cases)**: Accuracy `0.9167` (`22/24`), Macro-F1 `0.9185`, median latency `0.0216 ms` (parse) + `0.0360 ms` (classify); `2` documented failure cases where generic wording lacked taxonomy keywords.
+Step-by-step walkthrough and PowerShell reproduction commands: [docs/demo_walkthrough.md](docs/demo_walkthrough.md).
+
+---
+
+## 8. Evaluation Methodology & Benchmark Results
+
+> **Scope Note**: Frozen `v1.0.0` datasets (`contains_real_github_logs: false`) measure deterministic behavior on small synthetic and demo-inspired held-out fixtures—**not** production accuracy. Tuning and held-out splits are strictly disjoint.
+
+- **Classification (`n=24` held-out synthetic cases)**: Accuracy `0.9167` (`22/24`), Macro-F1 `0.9185`, median latency `0.0216 ms` (parse) + `0.0360 ms` (classify), with `2` documented failure cases.
 - **Temporal Correlation (`n=10` held-out timelines: `7` positive, `3` negative)**:
   - Phase 6 Log-Only Baseline: Top-1 `0.5714`, Top-3 `1.0000`, MRR `0.7857`, FPR `0.0000`
-  - `TemporalCorrelator` (5 signals): Top-1 `0.8571`, Top-3 `1.0000`, MRR `0.9286`, FPR `0.0000`, median correlation latency `0.1003 ms`; `1` documented limitation case on pre-squash-merge branch history.
+  - `TemporalCorrelator` (5 signals): Top-1 `0.8571`, Top-3 `1.0000`, MRR `0.9286`, FPR `0.0000`, median latency `0.1003 ms`, with `1` documented pre-squash-merge limitation case.
 
-Reproduce anytime from `backend/`:
+Reproduce from `backend/`:
 ```powershell
 .\.venv\Scripts\python.exe -m evaluation.run_evaluation
 ```
+Full methodology, confusion matrix, and failure analysis: [docs/evaluation.md](docs/evaluation.md) and [backend/evaluation/BENCHMARK_REPORT.md](backend/evaluation/BENCHMARK_REPORT.md).
 
 ---
 
-## 8. Security Considerations & Future Improvements
+## 9. Prometheus Monitoring & Kubernetes Deployment
 
-### Security Controls Implemented
-- **Secret Isolation**: Tokens (`GITHUB_PERSONAL_ACCESS_TOKEN`) and DB URLs reside only in local `backend/.env` (gitignored & dockerignored); zero tokens are shipped to the browser.
-- **Redirect & SSRF Guard**: `GitHubService` intercepts `302` log redirects, enforces HTTPS/port/allowlisted GitHub or S3 hostnames, and drops the `Authorization` header before streaming logs.
-- **Credential Redaction & Bounded Reads**: `LogParser` redacts token/key patterns before returning results; log downloads cap at `5 MB`.
-- **Telemetry Safety**: Prometheus labels use FastAPI route templates and fixed enums; `/metrics` supports optional `METRICS_BEARER_TOKEN`.
-
-### Known Limitations & Future Improvements
-1. **Live Log Retrieval**: Obtaining live job logs from GitHub requires configuring a token with `actions:read` in `backend/.env`.
-2. **HTTP/DB Wiring for `TemporalCorrelator`**: Expose `TemporalCorrelator` through persisted `PipelineRepository` history and add GitHub commit-diff fetching (`GET /commits/{sha}`) so the UI renders multi-run correlation candidates directly.
-3. **Local Kubernetes Verification**: Deploy and verify `k8s/` manifests on a `kind`/`minikube` cluster once cluster tooling is installed.
-4. **Real-World Corpus Evaluation**: Expand evaluation beyond synthetic/demo-inspired logs with anonymized real CI failure logs across multiple languages and runners.
+- **Prometheus**: `prometheus.yml` scrapes `backend:8000/metrics` every `15s`. Launch locally with Compose using `docker compose --profile monitoring up -d` (`http://127.0.0.1:9090`). Live scraping is verified in GitHub Actions `.github/workflows/docker-verify.yml` (run `#47405356032`).
+- **Kubernetes**: Manifests in `k8s/` (`Namespace`, `ConfigMap`, `secret.example.yaml` template, `PVC`, `Deployments` with non-root `securityContext` and readiness/liveness probes, and `Services`). Follow [k8s/README.md](k8s/README.md) to deploy to a local `kind` or `minikube` cluster (live cluster apply remains pending local cluster tooling).
 
 ---
 
-## 9. Reproducing GitHub Actions CI Locally
-```powershell
-# Backend CI checks
-cd backend
-.\.venv\Scripts\python.exe -m compileall -q app evaluation tests
-.\.venv\Scripts\alembic.exe upgrade head --sql | Out-Null
-.\.venv\Scripts\python.exe -m pytest -v
+## 10. Known Limitations & Future Improvements
 
-# Frontend CI checks
-cd ..\frontend
-node --test src/services/api.test.js
-npm run build
-```
+- **Live Job-Log Downloads**: Requires a GitHub token with `actions:read` in `backend/.env` (when absent, the UI displays an explicit `Live Job Logs Unavailable` banner and stateless raw-log fallback).
+- **Temporal Correlation Wiring**: `TemporalCorrelator` is verified as a pure Python engine and in benchmarks, and is not yet wired to REST routes, `PipelineRepository`, or GitHub commit-diff fetching.
+- **Local Infrastructure Pending**: Live Kubernetes cluster apply (`kubectl`/`kind`) has not been executed locally.
+- **Future Work**: Wire `TemporalCorrelator` to persisted runs and GitHub commit diffs, run `k8s/` manifests on a live `kind` cluster, and expand evaluation to anonymized real-world CI logs.
 
 ---
 
-## 10. Resume & Interview Project Summary
+## 11. Documentation & Portfolio Links
 
-**Resume Bullets**:
-- Built **PipelineSage**, a full-stack CI/CD failure diagnosis platform (`Python 3.11`, `FastAPI`, `React`, `PostgreSQL`, `Alembic`, `Prometheus`) that ingests GitHub Actions metadata, parses tracebacks, classifies failure categories, and correlates failures across historical runs.
-- Designed an explainable 5-signal **Temporal Failure-Correlation Engine** (`signature_similarity`, `temporal_proximity`, `candidate_changed_file_relevance`, `failure_recurrence`, explicit `test_flakiness`) that improved Top-1 diagnosis ranking from `0.5714` (log-only baseline) to `0.8571` and MRR from `0.7857` to `0.9286` on a frozen synthetic held-out benchmark (`n=10`, `0.0000` FPR).
-- Hardened GitHub log ingestion against token leakage and SSRF via explicit `302` redirect hostname allowlisting, unauthenticated `5 MB` streaming, credential redaction, and bounded-cardinality Prometheus telemetry.
-- Automated testing and runtime verification with GitHub Actions CI (`pytest`, `node --test`, `vite build`) plus live Docker Compose verification against PostgreSQL 16 and Prometheus.
-
-**Key Interview Talking Points**:
-- *Why deterministic rules + temporal correlation before LLMs?* Explainability, sub-millisecond latency (`< 0.2 ms`), zero hallucinated root causes, and explicit missing-evidence indicators (`heuristic_score` vs calibrated probability; correlation $\neq$ causation).
-- *How did you prevent data leakage & evaluation bias?* Strictly separated tuning fixtures from frozen held-out datasets (`v1.0.0`), tagged synthetic vs real provenance, and reported failure/limitation cases transparently alongside successes.
-- *How did you secure signed GitHub log downloads?* Never follow redirects blindly with `Authorization` headers; intercept `302`, validate HTTPS + allowlisted GitHub/S3 host boundaries, stream unauthenticated up to `5 MB`, and redact secret patterns in parsed output.
+- **Portfolio & Interview Prep** (resume summary, 60–90s pitch, trade-offs, interview Q&A): [docs/PORTFOLIO.md](docs/PORTFOLIO.md)
+- **Architecture & Temporal Signals**: [docs/architecture.md](docs/architecture.md)
+- **API Reference**: [docs/api.md](docs/api.md)
+- **Setup & Troubleshooting**: [docs/setup.md](docs/setup.md)
+- **Demo Walkthrough**: [docs/demo_walkthrough.md](docs/demo_walkthrough.md)
+- **Evaluation Report**: [docs/evaluation.md](docs/evaluation.md)
+- **Roadmap**: [PROJECT_PLAN.md](PROJECT_PLAN.md)
