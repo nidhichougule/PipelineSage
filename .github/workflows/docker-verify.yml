@@ -1,0 +1,123 @@
+name: Docker Runtime Verification
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "compose.yaml"
+      - "prometheus.yml"
+      - ".dockerignore"
+      - "backend/**"
+      - "frontend/**"
+      - ".github/workflows/docker-verify.yml"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-compose-runtime:
+    name: Build & Verify Compose Stack (Postgres + Backend + Frontend + Prometheus)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Docker and Compose versions
+        run: |
+          docker version
+          docker compose version
+
+      - name: Build container images without secrets
+        run: |
+          docker compose build backend
+          docker compose build frontend
+
+      - name: Start Compose stack with monitoring profile
+        run: |
+          docker compose --profile monitoring up -d
+          docker compose --profile monitoring ps
+
+      - name: Wait for healthy backend, frontend, and db services
+        run: |
+          for i in $(seq 1 30); do
+            BACKEND_STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$(docker compose ps -q backend)" 2>/dev/null || echo "starting")
+            FRONTEND_STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$(docker compose ps -q frontend)" 2>/dev/null || echo "starting")
+            DB_STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$(docker compose ps -q db)" 2>/dev/null || echo "starting")
+            echo "Attempt $i: db=$DB_STATUS backend=$BACKEND_STATUS frontend=$FRONTEND_STATUS"
+            if [ "$DB_STATUS" = "healthy" ] && [ "$BACKEND_STATUS" = "healthy" ] && [ "$FRONTEND_STATUS" = "healthy" ]; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::Services did not reach healthy state in time."
+          exit 1
+
+      - name: Apply Alembic migrations against live PostgreSQL
+        run: docker compose exec -T backend alembic upgrade head
+
+      - name: Verify live PostgreSQL persistence across DB restart
+        run: |
+          docker compose exec -T backend python - <<'PY'
+          from datetime import datetime, timezone
+          from app.db.repository import PipelineRepository
+          from app.db.session import build_engine, create_session_factory
+          from app.models.schemas import RepositorySummary, WorkflowRunSummary
+          eng = build_engine()
+          Session = create_session_factory(eng)
+          with Session() as s:
+              dao = PipelineRepository(s)
+              repo = dao.upsert_repository(RepositorySummary(id=1, name='PipelineSage-demo', full_name='nidhichougule/PipelineSage-demo', private=False, html_url='https://github.com/nidhichougule/PipelineSage-demo', default_branch='main'))
+              dao.upsert_workflow_run(repo.id, WorkflowRunSummary(id=999001, name='CI', head_branch='main', head_sha='abc1234', event='push', status='completed', conclusion='success', html_url='', created_at=datetime.now(timezone.utc), updated_at=datetime.now(timezone.utc)))
+              s.commit()
+          PY
+          docker compose restart db
+          for i in $(seq 1 20); do
+            DB_STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$(docker compose ps -q db)" 2>/dev/null || echo "starting")
+            [ "$DB_STATUS" = "healthy" ] && break
+            sleep 2
+          done
+          docker compose exec -T backend python - <<'PY'
+          from app.db.repository import PipelineRepository
+          from app.db.session import build_engine, create_session_factory
+          eng = build_engine()
+          Session = create_session_factory(eng)
+          with Session() as s:
+              dao = PipelineRepository(s)
+              repo = dao.get_repository_by_full_name('nidhichougule', 'PipelineSage-demo')
+              assert repo is not None
+              runs, total = dao.list_runs_for_repository(repo.id)
+              assert total == 1 and runs[0].github_run_id == 999001
+              print('PostgreSQL persistence across db restart verified:', total)
+          PY
+
+      - name: Probe backend, frontend, and live Prometheus scrape
+        run: |
+          curl -fsS http://127.0.0.1:8000/health
+          curl -fsS http://127.0.0.1:8000/metrics | grep -q "pipelinesage_http_requests_total"
+          curl -fsS http://127.0.0.1:5173/ | grep -qi "PipelineSage"
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:9090/api/v1/targets | grep -q '"health":"up"'; then
+              echo "Prometheus target scrape is UP."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Prometheus did not report target UP in time."
+          exit 1
+
+      - name: Print service logs on failure
+        if: failure()
+        run: docker compose --profile monitoring logs --tail=80
+
+      - name: Tear down Compose stack
+        if: always()
+        run: docker compose --profile monitoring down -v

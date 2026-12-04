@@ -28,3 +28,13 @@ def test_ci_workflow_structure_permissions_and_scope():
                 continue
             assert "docker build" not in cmd
             assert "docker compose" not in cmd
+
+
+def test_docker_verify_workflow_structure():
+    docker_wf_path = REPO_ROOT / ".github" / "workflows" / "docker-verify.yml"
+    assert docker_wf_path.exists(), "Docker runtime verification workflow must exist"
+    raw_text = docker_wf_path.read_text(encoding="utf-8")
+    data = yaml.safe_load(raw_text)
+    assert data["permissions"] == {"contents": "read"}
+    assert "secrets." not in raw_text
+    assert "docker-compose-runtime" in data["jobs"]
