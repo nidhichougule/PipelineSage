@@ -64,5 +64,20 @@ services:
       start_period: 10s
     mem_limit: 256m
 
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      backend:
+        condition: service_healthy
+    mem_limit: 256m
+
 volumes:
   postgres_data:
+  prometheus_data:

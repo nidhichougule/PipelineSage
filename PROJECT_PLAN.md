@@ -135,8 +135,12 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Intentionally omitted mandatory Docker image builds until Dockerfiles are verified locally or via an environment with Docker available; documented local CI reproduction in `README.md`.
 - [x] Added CI workflow validation test (`backend/tests/test_ci_workflow.py`).
 
-### Phase 13: Prometheus Telemetry & Monitoring
-- **Goal**: Export application metrics (HTTP latency, triage throughput, error distributions).
+### Phase 13: Prometheus Telemetry & Monitoring [Metrics Endpoint Complete; Live Scrape Pending]
+- [x] Added `prometheus-client` metrics registry (`backend/app/core/metrics.py`) exposing bounded-cardinality metrics: `pipelinesage_http_requests_total`, `pipelinesage_http_request_duration_seconds`, `pipelinesage_http_errors_total`, `pipelinesage_github_api_calls_total`, `pipelinesage_analysis_duration_seconds`, and `pipelinesage_classifications_total`.
+- [x] Instrumented FastAPI HTTP middleware (`backend/app/main.py` using route templates, never raw URLs/IDs/tokens), GitHub routes, parser routes, and classifier routes, and added `/metrics` endpoint (`backend/app/routes/metrics.py`) with optional `METRICS_BEARER_TOKEN` protection and `METRICS_ENABLED` flag.
+- [x] Added minimal `prometheus.yml` scrape config and optional profiled `prometheus` service in `compose.yaml` (`profiles: ["monitoring"]`, `mem_limit: 256m`).
+- [x] Verified `/metrics` exposition, bounded label cardinality, bearer-token scope, and `prometheus.yml` syntax via `backend/tests/test_metrics.py`.
+- [ ] Outstanding verification: live Prometheus server scrape remains pending because Docker/Prometheus is not installed locally.
 
 ### Phase 14: Kubernetes Deployment (Kind / Minikube)
 - **Goal**: Create production-style Kubernetes manifests (Deployments, Services, ConfigMaps, Secrets).
@@ -148,4 +152,4 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 
 ## 4. Immediate Next Step
 
-Phase 12 (GitHub Actions CI for PipelineSage) is complete and verified locally. Next is Phase 13: Prometheus telemetry and monitoring.
+Phase 13 (Prometheus telemetry and scrape configuration) is complete and verified via `/metrics` and cardinality tests (live Prometheus scrape remains pending Docker/Prometheus). Next is Phase 14: Kubernetes manifests and deployment preparation.

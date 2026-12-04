@@ -10,7 +10,11 @@ def test_compose_yaml_services_volumes_healthchecks_and_memory_limits():
 
     data = yaml.safe_load(compose_path.read_text(encoding="utf-8"))
     assert "services" in data
-    assert set(data["services"].keys()) == {"db", "backend", "frontend"}
+    assert set(data["services"].keys()) == {"db", "backend", "frontend", "prometheus"}
+
+    prom = data["services"]["prometheus"]
+    assert "monitoring" in prom.get("profiles", [])
+    assert prom["mem_limit"] == "256m"
 
     db = data["services"]["db"]
     assert "healthcheck" in db

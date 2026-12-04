@@ -1,6 +1,7 @@
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from app.core.metrics import record_github_api_call
 from app.models.schemas import (
     RepositorySummary,
     RunJobsResponse,
@@ -35,14 +36,20 @@ async def get_repository_info(
     service: GitHubService = Depends(get_github_service),
 ) -> RepositorySummary:
     try:
-        return await service.get_repository(owner=owner, repo=repo)
+        res = await service.get_repository(owner=owner, repo=repo)
+        record_github_api_call("get_repository", "success")
+        return res
     except GitHubAuthError as exc:
+        record_github_api_call("get_repository", "auth_error")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=exc.message)
     except GitHubNotFoundError as exc:
+        record_github_api_call("get_repository", "not_found")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=exc.message)
     except GitHubRateLimitError as exc:
+        record_github_api_call("get_repository", "rate_limited")
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=exc.message)
     except GitHubServiceError as exc:
+        record_github_api_call("get_repository", "api_error")
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
 
@@ -61,20 +68,26 @@ async def list_workflow_runs(
     service: GitHubService = Depends(get_github_service),
 ) -> WorkflowRunsResponse:
     try:
-        return await service.get_workflow_runs(
+        res = await service.get_workflow_runs(
             owner=owner,
             repo=repo,
             status=status_filter,
             page=page,
             per_page=per_page,
         )
+        record_github_api_call("get_workflow_runs", "success")
+        return res
     except GitHubAuthError as exc:
+        record_github_api_call("get_workflow_runs", "auth_error")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=exc.message)
     except GitHubNotFoundError as exc:
+        record_github_api_call("get_workflow_runs", "not_found")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=exc.message)
     except GitHubRateLimitError as exc:
+        record_github_api_call("get_workflow_runs", "rate_limited")
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=exc.message)
     except GitHubServiceError as exc:
+        record_github_api_call("get_workflow_runs", "api_error")
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
 
@@ -91,14 +104,20 @@ async def get_workflow_run_details(
     service: GitHubService = Depends(get_github_service),
 ) -> WorkflowRunSummary:
     try:
-        return await service.get_workflow_run(run_id=run_id, owner=owner, repo=repo)
+        res = await service.get_workflow_run(run_id=run_id, owner=owner, repo=repo)
+        record_github_api_call("get_workflow_run", "success")
+        return res
     except GitHubAuthError as exc:
+        record_github_api_call("get_workflow_run", "auth_error")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=exc.message)
     except GitHubNotFoundError as exc:
+        record_github_api_call("get_workflow_run", "not_found")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=exc.message)
     except GitHubRateLimitError as exc:
+        record_github_api_call("get_workflow_run", "rate_limited")
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=exc.message)
     except GitHubServiceError as exc:
+        record_github_api_call("get_workflow_run", "api_error")
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
 
@@ -115,12 +134,18 @@ async def get_workflow_run_jobs(
     service: GitHubService = Depends(get_github_service),
 ) -> RunJobsResponse:
     try:
-        return await service.get_run_jobs(run_id=run_id, owner=owner, repo=repo)
+        res = await service.get_run_jobs(run_id=run_id, owner=owner, repo=repo)
+        record_github_api_call("get_run_jobs", "success")
+        return res
     except GitHubAuthError as exc:
+        record_github_api_call("get_run_jobs", "auth_error")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=exc.message)
     except GitHubNotFoundError as exc:
+        record_github_api_call("get_run_jobs", "not_found")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=exc.message)
     except GitHubRateLimitError as exc:
+        record_github_api_call("get_run_jobs", "rate_limited")
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=exc.message)
     except GitHubServiceError as exc:
+        record_github_api_call("get_run_jobs", "api_error")
         raise HTTPException(status_code=exc.status_code, detail=exc.message)

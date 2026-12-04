@@ -1,7 +1,9 @@
+import time
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.analyzers.log_parser import LogParser
+from app.core.metrics import record_analysis_stage, record_github_api_call
 from app.models.schemas import LogParseRequest, ParsedError
 from app.routes.github import get_github_service
 from app.services.github_service import (
@@ -31,11 +33,18 @@ async def parse_raw_log(
     request: LogParseRequest,
     parser: LogParser = Depends(get_log_parser),
 ) -> ParsedError:
-    return parser.parse(
-        raw_logs=request.raw_logs,
-        failed_step_hint=request.failed_step_hint,
-        is_truncated=False,
-    )
+    start = time.perf_counter()
+    try:
+        parsed = parser.parse(
+            raw_logs=request.raw_logs,
+            failed_step_hint=request.failed_step_hint,
+            is_truncated=False,
+        )
+        record_analysis_stage("parse", "success", time.perf_counter() - start)
+        return parsed
+    except Exception:
+        record_analysis_stage("parse", "error", time.perf_counter() - start)
+        raise
 
 
 @router.get(
@@ -57,19 +66,32 @@ async def parse_job_logs(
             owner=owner,
             repo=repo,
         )
+        record_github_api_call("get_job_raw_logs", "success")
     except GitHubAuthError as exc:
+        record_github_api_call("get_job_raw_logs", "auth_error")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=exc.message)
     except GitHubNotFoundError as exc:
+        record_github_api_call("get_job_raw_logs", "not_found")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=exc.message)
     except GitHubLogExpiredError as exc:
+        record_github_api_call("get_job_raw_logs", "expired")
         raise HTTPException(status_code=status.HTTP_410_GONE, detail=exc.message)
     except GitHubRateLimitError as exc:
+        record_github_api_call("get_job_raw_logs", "rate_limited")
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=exc.message)
     except GitHubServiceError as exc:
+        record_github_api_call("get_job_raw_logs", "api_error")
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
-    return parser.parse(
-        raw_logs=raw_logs,
-        failed_step_hint=None,
-        is_truncated=is_truncated,
-    )
+    start = time.perf_counter()
+    try:
+        parsed = parser.parse(
+            raw_logs=raw_logs,
+            failed_step_hint=None,
+            is_truncated=is_truncated,
+        )
+        record_analysis_stage("parse", "success", time.perf_counter() - start)
+        return parsed
+    except Exception:
+        record_analysis_stage("parse", "error", time.perf_counter() - start)
+        raise

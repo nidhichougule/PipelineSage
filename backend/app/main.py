@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import time
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,11 +7,13 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import get_settings
+from app.core.metrics import record_http_request
 from app.models.schemas import ErrorResponse
 from app.routes.classifier import router as classifier_router
 from app.routes.github import router as github_router
 from app.routes.health import router as health_router
 from app.routes.log_parser import router as parser_router
+from app.routes.metrics import router as metrics_router
 from app.routes.root import router as root_router
 from app.utils.logger import logger
 
@@ -52,6 +55,22 @@ def create_application() -> FastAPI:
         allow_headers=["*"],
     )
 
+    @app.middleware("http")
+    async def prometheus_http_middleware(request: Request, call_next):
+        if request.url.path == "/metrics":
+            return await call_next(request)
+        start = time.perf_counter()
+        status_code = 500
+        try:
+            response = await call_next(request)
+            status_code = response.status_code
+            return response
+        finally:
+            duration = time.perf_counter() - start
+            route_obj = request.scope.get("route")
+            route_template = getattr(route_obj, "path", "unmatched")
+            record_http_request(request.method, route_template, status_code, duration)
+
     # Standardized Exception Handlers
     @app.exception_handler(StarletteHTTPException)
     async def http_exception_handler(request: Request, exc: StarletteHTTPException):
@@ -92,6 +111,7 @@ def create_application() -> FastAPI:
     # Register Route Handlers
     app.include_router(root_router)
     app.include_router(health_router)
+    app.include_router(metrics_router)
     app.include_router(github_router)
     app.include_router(parser_router)
     app.include_router(classifier_router)
