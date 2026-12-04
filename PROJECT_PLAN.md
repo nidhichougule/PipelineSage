@@ -92,12 +92,14 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Stateless POST /api/v1/classifier/classify and orchestrated GET /api/v1/classifier/jobs/{job_id}.
 - [x] Known limitation: live GitHub Actions job-log retrieval remains unverified locally until a GitHub token with `Actions: read` permission is configured in `backend/.env`.
 
-### Phase 7: Temporal Failure-Correlation Engine (Core Contribution)
-- **Goal**: Implement the correlation algorithm that leverages historical context.
-- **Key Modules**:
-  - `backend/app/analyzers/temporal_engine.py`: Multi-factor correlation scoring engine.
-  - Explanations generator producing human-readable rationale and evidence links.
-- **Verification**: Synthetic historical runs evaluated; explainable breakdown verified.
+### Phase 7: Temporal Failure-Correlation Engine [Completed]
+- [x] Pure Python deterministic `TemporalCorrelator` in `backend/app/analyzers/temporal_correlator.py` (independent of FastAPI, databases, HTTP, and ML libraries).
+- [x] Five explainable heuristic signals with explicit `available`/`missing_reason` and `signal_coverage`: `signature_similarity`, `temporal_proximity`, `candidate_changed_file_relevance`, `failure_recurrence`, and `test_flakiness`.
+- [x] Distinct target commit file relevance (`TargetCommitRelevance`) separated from candidate commit changed-file relevance.
+- [x] Pre-filtering safeguards excluding target run, duplicate `(run_id, job_id)` events, and future runs before scoring, recurrence, or flakiness.
+- [x] Strict explicit test-level observation policy for flakiness (`test_outcomes`) and heuristic-only branch similarity caveat.
+- [x] Unit, safeguard, ablation, and held-out synthetic/demo-inspired evaluation tests (`backend/tests/test_temporal_correlator.py`, `backend/tests/fixtures/temporal_eval_dataset.json`): on 8 held-out synthetic cases (6 positive, 2 negative), log-only baseline achieved Top-1 `0.50`, Top-3 `1.00`, MRR `0.75`, FPR `0.00`, while `TemporalCorrelator` achieved Top-1 `1.00`, Top-3 `1.00`, MRR `1.00`, FPR `0.00`, median latency `0.14 ms` (synthetic fixture metrics only; not real-world production accuracy).
+- [x] Known limitations: historical run snapshots, commit changed files, and test-level outcomes must be caller-supplied (no persistent DB storage or commit-diff API integration in Phase 7); live GitHub log retrieval remains unverified locally without an `actions:read` token.
 
 ### Phase 8: PostgreSQL Database & Alembic Migrations
 - **Goal**: Persist repositories, workflow runs, jobs, commit metadata, and diagnosis outputs.
@@ -139,4 +141,4 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 
 ## 4. Immediate Next Step
 
-Phase 6 (Failure Classifier) is complete and verified against unit tests and curated synthetic fixtures. Next is Phase 7: Temporal Failure-Correlation Engine (`backend/app/analyzers/temporal_correlator.py`).
+Phase 7 (Temporal Failure-Correlation Engine) is complete and verified against unit, safeguard, ablation, and held-out synthetic evaluation tests. Next is Phase 8: PostgreSQL persistence and Alembic migrations.

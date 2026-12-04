@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from enum import Enum
-from typing import List, Optional
+from typing import Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -211,3 +211,121 @@ class ClassifyRequest(BaseModel):
     raw_logs: Optional[str] = Field(default=None, max_length=5_242_880, description="Raw log text to parse and classify")
     failed_step_hint: Optional[str] = Field(default=None, description="Optional pipeline step hint")
     job_conclusion: Optional[str] = Field(default=None, description="GitHub job conclusion (e.g. failure, timed_out)")
+
+
+# --- Temporal Correlation Schemas (Phase 7) ---
+
+
+class CommitChangeSummary(BaseModel):
+    """Explicitly supplied commit metadata and changed file paths."""
+
+    sha: str = Field(..., description="Git commit SHA")
+    timestamp: Optional[datetime] = Field(default=None, description="Commit timestamp if known")
+    changed_files: List[str] = Field(default_factory=list, description="Changed repository file paths in this commit")
+    message: Optional[str] = Field(default=None, description="Optional commit subject/message")
+
+
+class HistoricalRunRecord(BaseModel):
+    """Caller-supplied historical workflow run snapshot for temporal correlation."""
+
+    run: WorkflowRunSummary
+    jobs: List[JobSummary] = Field(default_factory=list)
+    parsed_error: Optional[ParsedError] = Field(default=None)
+    classification: Optional[ClassificationResult] = Field(default=None)
+    commit: Optional[CommitChangeSummary] = Field(default=None)
+    test_outcomes: Dict[str, Literal["passed", "failed", "skipped"]] = Field(
+        default_factory=dict,
+        description="Explicit per-test outcome observations (never inferred from overall workflow conclusion)",
+    )
+
+
+class CorrelationTarget(BaseModel):
+    """Current failing run context supplied to the temporal correlation engine."""
+
+    run: WorkflowRunSummary
+    job: Optional[JobSummary] = Field(default=None)
+    parsed_error: Optional[ParsedError] = Field(default=None)
+    classification: ClassificationResult
+    commit: Optional[CommitChangeSummary] = Field(default=None)
+
+
+class TargetCommitRelevance(BaseModel):
+    """Distinct analysis of the current target commit's changed files against the current failure."""
+
+    commit_sha: Optional[str] = Field(default=None)
+    changed_files: List[str] = Field(default_factory=list)
+    matched_files: List[str] = Field(default_factory=list)
+    heuristic_relevance_score: Optional[float] = Field(
+        default=None,
+        ge=0.0,
+        le=1.0,
+        description="Heuristic relevance of the target commit's changed files (not causal proof)",
+    )
+    available: bool = Field(default=False)
+    evidence: List[str] = Field(default_factory=list)
+    missing_evidence_notes: List[str] = Field(default_factory=list)
+    explanation: str
+
+
+class SignalScore(BaseModel):
+    """Individual signal contribution within a ranked historical correlation candidate."""
+
+    signal_name: Literal[
+        "signature_similarity",
+        "temporal_proximity",
+        "candidate_changed_file_relevance",
+        "failure_recurrence",
+        "test_flakiness",
+    ]
+    raw_score: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    weight: float = Field(..., ge=0.0, le=1.0)
+    weighted_contribution: float = Field(default=0.0, ge=0.0, le=1.0)
+    available: bool = Field(default=False)
+    evidence: List[str] = Field(default_factory=list)
+    missing_reason: Optional[str] = Field(default=None)
+
+
+class CorrelatedCandidate(BaseModel):
+    """Ranked historical run/job candidate with transparent signal breakdown and missing-evidence indicators."""
+
+    candidate_id: str = Field(..., description="Deduplicated candidate identifier '<run_id>:<job_id|run>'")
+    run_id: int
+    job_id: Optional[int] = Field(default=None)
+    run_name: str
+    head_branch: Optional[str] = Field(default=None)
+    head_sha: str
+    commit_sha: Optional[str] = Field(default=None)
+    changed_files: List[str] = Field(default_factory=list)
+    heuristic_score: float = Field(
+        ...,
+        ge=0.0,
+        le=1.0,
+        description="Composite heuristic ranking score (not a calibrated probability or causal proof)",
+    )
+    signal_coverage: float = Field(
+        ...,
+        ge=0.0,
+        le=1.0,
+        description="Fraction of total configured signal weight backed by available evidence",
+    )
+    signal_breakdown: List[SignalScore] = Field(default_factory=list)
+    matched_evidence: List[str] = Field(default_factory=list)
+    missing_evidence_notes: List[str] = Field(default_factory=list)
+    explanation: str
+
+
+class CorrelationResult(BaseModel):
+    """Explainable temporal correlation output for a target CI failure."""
+
+    target_run_id: int
+    target_category: FailureCategory
+    target_commit_relevance: TargetCommitRelevance
+    candidates: List[CorrelatedCandidate] = Field(default_factory=list)
+    considered_history_count: int = Field(default=0, ge=0)
+    excluded_target_count: int = Field(default=0, ge=0)
+    excluded_duplicate_count: int = Field(default=0, ge=0)
+    excluded_future_count: int = Field(default=0, ge=0)
+    has_sufficient_history: bool = Field(default=False)
+    insufficiency_reasons: List[str] = Field(default_factory=list)
+    summary_explanation: str
+    limitations_notice: str
