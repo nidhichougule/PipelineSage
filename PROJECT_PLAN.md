@@ -147,11 +147,13 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Added manifest structure, probe, resource, and secret-hygiene validation tests (`backend/tests/test_k8s_manifests.py`).
 - [ ] Outstanding verification: `kubectl`, `kind`, and `minikube` are not installed on this Windows host, so live cluster deployment, rollout/rollback, and pod readiness checks remain pending.
 
-### Phase 15: Final Documentation & Portfolio Presentation
-- **Goal**: Clean, interview-ready README, architecture diagrams, benchmark graphs, and demo walkthrough.
+### Phase 15: Final Documentation & Portfolio Presentation [Completed]
+- [x] Updated `README.md` with system overview, Mermaid architecture diagram, live UI screenshots (`docs/images/dashboard_live.png`, `docs/images/diagnosis_live.png`), quickstart, security summary, measured evaluation summary, and resume/interview talking points.
+- [x] Authored dedicated documentation in `docs/`: `docs/architecture.md`, `docs/api.md`, `docs/evaluation.md`, `docs/setup.md`, and `docs/demo_walkthrough.md` covering all 5 `PipelineSage-demo` scenarios.
+- [x] Verified every claimed feature, endpoint, metric, and verification status matches the actual repository and CI/runtime outputs.
 
 ---
 
 ## 4. Immediate Next Step
 
-Phase 14 Kubernetes manifests and validation tests are complete (and Docker Compose + PostgreSQL + Prometheus runtime verification passed in GitHub Actions run `#47405356032`). Live cluster apply remains pending local `kubectl`/`kind` installation. Next is Phase 15: Final documentation and portfolio readiness.
+All 16 roadmap phases (Phases 0–15) are implemented and documented. Outstanding host-dependent checks (local Docker Desktop / `kubectl` / `kind` cluster apply and configuring a local `actions:read` GitHub token in `backend/.env`) are explicitly documented in `docs/setup.md` and `k8s/README.md`.
