@@ -101,12 +101,12 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Unit, safeguard, ablation, and held-out synthetic/demo-inspired evaluation tests (`backend/tests/test_temporal_correlator.py`, `backend/tests/fixtures/temporal_eval_dataset.json`): on 8 held-out synthetic cases (6 positive, 2 negative), log-only baseline achieved Top-1 `0.50`, Top-3 `1.00`, MRR `0.75`, FPR `0.00`, while `TemporalCorrelator` achieved Top-1 `1.00`, Top-3 `1.00`, MRR `1.00`, FPR `0.00`, median latency `0.14 ms` (synthetic fixture metrics only; not real-world production accuracy).
 - [x] Known limitations: historical run snapshots, commit changed files, and test-level outcomes must be caller-supplied (no persistent DB storage or commit-diff API integration in Phase 7); live GitHub log retrieval remains unverified locally without an `actions:read` token.
 
-### Phase 8: PostgreSQL Database & Alembic Migrations
-- **Goal**: Persist repositories, workflow runs, jobs, commit metadata, and diagnosis outputs.
-- **Key Modules**:
-  - `backend/app/models/`: SQLAlchemy declarative models (`Repository`, `WorkflowRun`, `Job`, `Commit`, `Diagnosis`).
-  - `backend/alembic/`: Migration scripts and revision history.
-- **Verification**: Run migrations up/down; execute CRUD tests with SQLAlchemy session fixtures.
+### Phase 8: PostgreSQL Database & Alembic Migrations [Completed]
+- [x] Configured `DATABASE_URL` and `SQLALCHEMY_ECHO` via environment settings in `backend/app/core/config.py` and `backend/.env.example` (no hardcoded credentials).
+- [x] Implemented SQLAlchemy 2.0 ORM models in `backend/app/models/db_models.py` (`Repository`, `WorkflowRun`, `WorkflowJob`, `ParsedErrorRecord`, `ClassificationRecord`, `CorrelationRecord`) with uniqueness constraints and cascade deletes.
+- [x] Implemented session/engine management (`backend/app/db/session.py`) and idempotent `PipelineRepository` upserts + repository-scoped paginated queries (`backend/app/db/repository.py`).
+- [x] Configured Alembic (`backend/alembic.ini`, `backend/alembic/env.py`, `0001_initial_schema.py`) and verified PostgreSQL DDL generation (`alembic upgrade head --sql`), clean `upgrade`/`downgrade`/`upgrade` on an empty SQLite test DB, duplicate-ingestion idempotency, and transaction rollback (`backend/tests/test_db_persistence.py`, 4 passed; 69 total backend tests passed).
+- [x] Known limitation: live PostgreSQL server migration execution remains pending because PostgreSQL and Docker are not currently installed on this Windows host.
 
 ### Phase 9: End-to-End Frontend & Backend Integration
 - **Goal**: Wire the React dashboard directly to FastAPI endpoints backed by PostgreSQL.
@@ -141,4 +141,4 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 
 ## 4. Immediate Next Step
 
-Phase 7 (Temporal Failure-Correlation Engine) is complete and verified against unit, safeguard, ablation, and held-out synthetic evaluation tests. Next is Phase 8: PostgreSQL persistence and Alembic migrations.
+Phase 8 (PostgreSQL ORM models, repository layer, and Alembic migrations) is complete and verified against isolated test DB migrations and PostgreSQL offline DDL. Next is Phase 9: Frontend/backend integration.

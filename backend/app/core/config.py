@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     GITHUB_REPO: str = "PipelineSage-demo"
     GITHUB_API_BASE_URL: str = "https://api.github.com"
 
+    # PostgreSQL persistence configuration
+    DATABASE_URL: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/pipelinesage"
+    SQLALCHEMY_ECHO: bool = False
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
