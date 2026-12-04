@@ -1,0 +1,36 @@
+# Git & VCS
+.git
+.gitignore
+
+# Secrets & Environment files (never bake into images)
+.env
+.env.*
+*.env
+!*.env.example
+
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+backend/.venv/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node & Frontend build artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+.vite/
+
+# Local databases, logs, and OS artifacts
+*.db
+*.sqlite3
+postgres_data/
+logs/
+*.log
+.DS_Store
+Thumbs.db

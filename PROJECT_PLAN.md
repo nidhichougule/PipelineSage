@@ -122,9 +122,12 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Added reproducibility and anti-leakage tests (`backend/tests/test_evaluation_reproducibility.py`).
 - [x] Known limitations: tiny synthetic/demo-inspired held-out benchmark is not production accuracy; live GitHub Actions log retrieval (`actions:read` token) and live PostgreSQL verification remain pending.
 
-### Phase 11: Containerization with Docker & Docker Compose
-- **Goal**: Package backend, frontend, and PostgreSQL into production-grade multi-stage containers.
-- **Deliverables**: `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`.
+### Phase 11: Containerization with Docker & Docker Compose [Configs Complete; Live Docker Verification Pending]
+- [x] Added root, backend, and frontend `.dockerignore` files excluding `.env`, `.venv`, `__pycache__`, `node_modules`, and `dist`.
+- [x] Authored lean `backend/Dockerfile` (`python:3.11-slim`, non-root `appuser`, `HEALTHCHECK`) and multi-stage `frontend/Dockerfile` (`node:22-alpine` builder + `nginxinc/nginx-unprivileged:1.27-alpine` with `frontend/nginx.conf`).
+- [x] Authored `compose.yaml` with `db` (`postgres:16-alpine` + named `postgres_data` volume), `backend`, and `frontend`, health checks, and RAM limits suited to an 8 GB host (`512m` / `512m` / `256m`).
+- [x] Added static container configuration & security tests (`backend/tests/test_container_config.py`).
+- [ ] Outstanding verification: Docker Desktop (`docker` / `docker compose`) is not installed on this Windows host, so image builds, container startup, service-to-service health checks, and persistent database volume restart checks remain pending.
 
 ### Phase 12: GitHub Actions CI for PipelineSage
 - **Goal**: Automate testing, linting, and Docker building for PipelineSage repository.
@@ -142,4 +145,4 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 
 ## 4. Immediate Next Step
 
-Phase 10 (Testing, frozen evaluation datasets, and empirical benchmarking) is complete and verified with reproducible scripts and reports. Next is Phase 11: Docker and Docker Compose containerization.
+Phase 11 containerization files (`Dockerfile`s, `.dockerignore`, `compose.yaml`) are authored and statically validated (live Docker build/startup remains pending Docker Desktop installation). Next is Phase 12: GitHub Actions CI for PipelineSage.
