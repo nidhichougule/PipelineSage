@@ -106,7 +106,7 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Implemented SQLAlchemy 2.0 ORM models in `backend/app/models/db_models.py` (`Repository`, `WorkflowRun`, `WorkflowJob`, `ParsedErrorRecord`, `ClassificationRecord`, `CorrelationRecord`) with uniqueness constraints and cascade deletes.
 - [x] Implemented session/engine management (`backend/app/db/session.py`) and idempotent `PipelineRepository` upserts + repository-scoped paginated queries (`backend/app/db/repository.py`).
 - [x] Configured Alembic (`backend/alembic.ini`, `backend/alembic/env.py`, `0001_initial_schema.py`) and verified PostgreSQL DDL generation (`alembic upgrade head --sql`), clean `upgrade`/`downgrade`/`upgrade` on an empty SQLite test DB, duplicate-ingestion idempotency, and transaction rollback (`backend/tests/test_db_persistence.py`, 4 passed; 69 total backend tests passed).
-- [x] Known limitation: live PostgreSQL server migration execution remains pending because PostgreSQL and Docker are not currently installed on this Windows host.
+- [x] Known limitation: live PostgreSQL execution was later verified via Docker Compose on GitHub Actions `ubuntu-latest` (run `#47405356032`), while local Windows PostgreSQL remains uninstalled.
 
 ### Phase 9: End-to-End Frontend & Backend Integration [Completed]
 - [x] Added configurable API client (`frontend/src/services/api.js`) and `frontend/.env.example` (`VITE_API_BASE_URL`, never shipping tokens to the browser).
@@ -122,12 +122,12 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Added reproducibility and anti-leakage tests (`backend/tests/test_evaluation_reproducibility.py`).
 - [x] Known limitations: tiny synthetic/demo-inspired held-out benchmark is not production accuracy; live GitHub Actions log retrieval (`actions:read` token) and live PostgreSQL verification remain pending.
 
-### Phase 11: Containerization with Docker & Docker Compose [Configs Complete; Live Docker Verification Pending]
+### Phase 11: Containerization with Docker & Docker Compose [Completed & Runtime Verified in CI]
 - [x] Added root, backend, and frontend `.dockerignore` files excluding `.env`, `.venv`, `__pycache__`, `node_modules`, and `dist`.
 - [x] Authored lean `backend/Dockerfile` (`python:3.11-slim`, non-root `appuser`, `HEALTHCHECK`) and multi-stage `frontend/Dockerfile` (`node:22-alpine` builder + `nginxinc/nginx-unprivileged:1.27-alpine` with `frontend/nginx.conf`).
 - [x] Authored `compose.yaml` with `db` (`postgres:16-alpine` + named `postgres_data` volume), `backend`, and `frontend`, health checks, and RAM limits suited to an 8 GB host (`512m` / `512m` / `256m`).
 - [x] Added static container configuration & security tests (`backend/tests/test_container_config.py`).
-- [ ] Outstanding verification: Docker Desktop (`docker` / `docker compose`) is not installed on this Windows host, so image builds, container startup, service-to-service health checks, and persistent database volume restart checks remain pending.
+- [x] Verified real Docker image builds, Compose startup, live PostgreSQL 16 Alembic migrations, restart persistence, `/health`, `/metrics`, and frontend serving via `.github/workflows/docker-verify.yml` on `ubuntu-latest` (run `#47405356032`, `success`); local Docker Desktop on Windows remains uninstalled.
 
 ### Phase 12: GitHub Actions CI for PipelineSage [Completed]
 - [x] Created `.github/workflows/ci.yml` with least-privilege `permissions: contents: read` and zero repository secrets required.
@@ -135,15 +135,17 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 - [x] Intentionally omitted mandatory Docker image builds until Dockerfiles are verified locally or via an environment with Docker available; documented local CI reproduction in `README.md`.
 - [x] Added CI workflow validation test (`backend/tests/test_ci_workflow.py`).
 
-### Phase 13: Prometheus Telemetry & Monitoring [Metrics Endpoint Complete; Live Scrape Pending]
+### Phase 13: Prometheus Telemetry & Monitoring [Completed & Scrape Verified in CI]
 - [x] Added `prometheus-client` metrics registry (`backend/app/core/metrics.py`) exposing bounded-cardinality metrics: `pipelinesage_http_requests_total`, `pipelinesage_http_request_duration_seconds`, `pipelinesage_http_errors_total`, `pipelinesage_github_api_calls_total`, `pipelinesage_analysis_duration_seconds`, and `pipelinesage_classifications_total`.
 - [x] Instrumented FastAPI HTTP middleware (`backend/app/main.py` using route templates, never raw URLs/IDs/tokens), GitHub routes, parser routes, and classifier routes, and added `/metrics` endpoint (`backend/app/routes/metrics.py`) with optional `METRICS_BEARER_TOKEN` protection and `METRICS_ENABLED` flag.
 - [x] Added minimal `prometheus.yml` scrape config and optional profiled `prometheus` service in `compose.yaml` (`profiles: ["monitoring"]`, `mem_limit: 256m`).
-- [x] Verified `/metrics` exposition, bounded label cardinality, bearer-token scope, and `prometheus.yml` syntax via `backend/tests/test_metrics.py`.
-- [ ] Outstanding verification: live Prometheus server scrape remains pending because Docker/Prometheus is not installed locally.
+- [x] Verified `/metrics` exposition, bounded label cardinality, bearer-token scope, and `prometheus.yml` syntax via `backend/tests/test_metrics.py`, and verified live Prometheus scraping in `.github/workflows/docker-verify.yml` (run `#47405356032`, `success`).
 
-### Phase 14: Kubernetes Deployment (Kind / Minikube)
-- **Goal**: Create production-style Kubernetes manifests (Deployments, Services, ConfigMaps, Secrets).
+### Phase 14: Kubernetes Deployment (Kind / Minikube) [Manifests & Static Validation Complete; Local Cluster Apply Pending]
+- [x] Created `k8s/namespace.yaml`, `k8s/configmap.yaml`, `k8s/secret.example.yaml` (template only; no real secrets in Git), `k8s/postgres-pvc.yaml`, `k8s/postgres-deployment.yaml`, `k8s/postgres-service.yaml`, `k8s/backend-deployment.yaml`, `k8s/backend-service.yaml`, `k8s/frontend-deployment.yaml`, `k8s/frontend-service.yaml`, and `k8s/README.md`.
+- [x] Configured non-root pod/container `securityContext` on backend/frontend, readiness and liveness probes, and laptop-friendly resource requests/limits suitable for an 8 GB RAM host.
+- [x] Added manifest structure, probe, resource, and secret-hygiene validation tests (`backend/tests/test_k8s_manifests.py`).
+- [ ] Outstanding verification: `kubectl`, `kind`, and `minikube` are not installed on this Windows host, so live cluster deployment, rollout/rollback, and pod readiness checks remain pending.
 
 ### Phase 15: Final Documentation & Portfolio Presentation
 - **Goal**: Clean, interview-ready README, architecture diagrams, benchmark graphs, and demo walkthrough.
@@ -152,4 +154,4 @@ The output is a ranked set of **Suspected Root Causes** accompanied by concrete 
 
 ## 4. Immediate Next Step
 
-Phase 13 (Prometheus telemetry and scrape configuration) is complete and verified via `/metrics` and cardinality tests (live Prometheus scrape remains pending Docker/Prometheus). Next is Phase 14: Kubernetes manifests and deployment preparation.
+Phase 14 Kubernetes manifests and validation tests are complete (and Docker Compose + PostgreSQL + Prometheus runtime verification passed in GitHub Actions run `#47405356032`). Live cluster apply remains pending local `kubectl`/`kind` installation. Next is Phase 15: Final documentation and portfolio readiness.

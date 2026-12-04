@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pipelinesage-config
+  namespace: pipelinesage
+data:
+  APP_NAME: "PipelineSage"
+  APP_ENV: "production"
+  DEBUG: "False"
+  GITHUB_OWNER: "nidhichougule"
+  GITHUB_REPO: "PipelineSage-demo"
+  GITHUB_API_BASE_URL: "https://api.github.com"
+  CORS_ORIGINS: '["http://localhost:5173","http://127.0.0.1:5173","http://localhost:30080"]'
+  METRICS_ENABLED: "True"
+  POSTGRES_DB: "pipelinesage"
+  POSTGRES_USER: "postgres"
